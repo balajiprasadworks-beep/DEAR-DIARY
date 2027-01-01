@@ -35,6 +35,8 @@ function SignIn() {
             const { data, error } = await auth.signInWithPassword({ email, password })
             if (error) throw new Error("That username and password do not match.")
             signedIn(data.user.id)
+            // Shown in Settings, so a forgotten username can be read off the phone.
+            localStorage.setItem(slot("username"), username.trim().toLowerCase())
             if (made?.token) localStorage.setItem(slot("link"), JSON.stringify({ token: made.token, nudgeTime: "21:00", nudgeOn: true, previews: false, recaps: true }))
             location.reload()
         } catch (e) {

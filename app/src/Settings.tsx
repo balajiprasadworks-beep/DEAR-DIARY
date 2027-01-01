@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { LinkState } from "./link"
 import { NoteSettings } from "./NoteSettings"
 import { LockSettings } from "./LockSettings"
+import { PasswordSettings } from "./PasswordSettings"
 import { CareSettings } from "./CareSettings"
 import { currentProfile, signOut } from "./profile"
 import { PersonaliseSettings } from "./PersonaliseSettings"
@@ -67,6 +68,7 @@ export function Settings({ journal, save, link, wall, chooseWall }: Props) {
                 <div className="panel">
                     <h2>Your profile</h2>
                     <button type="button" className="chip" onClick={() => { signOut(); location.reload() }}>Sign out</button>
+                    <PasswordSettings />
                 </div>
             )}
             <PersonaliseSettings />
