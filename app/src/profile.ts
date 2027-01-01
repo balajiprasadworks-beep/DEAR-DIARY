@@ -12,3 +12,9 @@ export function signedIn(id: string) {
     localStorage.setItem("profile", id)
 }
 export const signOut = () => localStorage.removeItem("profile")
+
+// The login service wants an email address, so a username gets a made-up one that is never mailed.
+export function loginEmail(username: string) {
+    const name = username.trim().toLowerCase()
+    return /^[a-z0-9][a-z0-9._-]{2,29}$/.test(name) && !name.includes("..") && !name.endsWith(".") ? `${name}@deardiary.example.com` : null
+}

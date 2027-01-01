@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from "vitest"
-import { signedIn, signOut, slot } from "./profile"
+import { loginEmail, signedIn, signOut, slot } from "./profile"
 
 const data = new Map<string, string>()
 beforeEach(() => {
@@ -15,4 +15,9 @@ it("gives the existing diary to the first profile and a separate one to the next
     expect(slot("journal")).toBe("journal@second")
     signOut(); signedIn("her")
     expect(slot("journal")).toBe("journal")
+})
+
+it("turns a username into a login address and rejects unusable ones", () => {
+    expect(loginEmail(" Minnu.K ")).toBe("minnu.k@deardiary.example.com")
+    for (const bad of ["ab", "has space", "a@b.co", "dot.", "two..dots"]) expect(loginEmail(bad)).toBeNull()
 })

@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js"
 import { useEffect, useState, type ReactNode } from "react"
 import { api, SUPABASE_KEY, SUPABASE_URL } from "./api"
-import { currentProfile, signedIn, slot } from "./profile"
+import { currentProfile, loginEmail, signedIn, slot } from "./profile"
 
 // No session is kept: signing in only proves who she is, so the diary still opens offline.
 const auth = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: "diary-auth" } }).auth
@@ -21,7 +21,7 @@ export function ProfileGate({ children }: { children: ReactNode }) {
 function SignIn() {
     const [fresh, setFresh] = useState(false)
     const [code, setCode] = useState("")
-    const [email, setEmail] = useState("")
+    const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
     const [status, setStatus] = useState("")
     const [busy, setBusy] = useState(false)
@@ -29,14 +29,17 @@ function SignIn() {
     const submit = async () => {
         setBusy(true); setStatus("")
         try {
+            const email = loginEmail(username)
+            if (!email) throw new Error("Use 3 to 30 letters or numbers for the username, with no spaces.")
             const made = fresh ? await api<{ token?: string }>({ action: "register", code, email, password }) : undefined
             const { data, error } = await auth.signInWithPassword({ email, password })
-            if (error) throw new Error("That email and password do not match.")
+            if (error) throw new Error("That username and password do not match.")
             signedIn(data.user.id)
             if (made?.token) localStorage.setItem(slot("link"), JSON.stringify({ token: made.token, nudgeTime: "21:00", nudgeOn: true, previews: false, recaps: true }))
             location.reload()
         } catch (e) {
-            setStatus(e instanceof Error ? e.message : "Something went wrong.")
+            const message = e instanceof Error ? e.message : "Something went wrong."
+            setStatus(/already.*registered/i.test(message) ? "That username is taken." : message)
             setBusy(false)
         }
     }
@@ -47,7 +50,7 @@ function SignIn() {
             <form className="panel" onSubmit={(e) => { e.preventDefault(); void submit() }}>
                 <h1>{fresh ? "Create your profile" : "Sign in"}</h1>
                 {fresh && <label className="field">One-time code<input type="text" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" required /></label>}
-                <label className="field">Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required /></label>
+                <label className="field">Username<input type="text" value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" required /></label>
                 <label className="field">Password<input type="password" value={password} minLength={fresh ? 10 : undefined} onChange={(e) => setPassword(e.target.value)} autoComplete={fresh ? "new-password" : "current-password"} required /></label>
                 {fresh && <p>At least 10 characters. The first profile on this phone keeps the diary already here.</p>}
                 <button className="keep" disabled={busy}>{fresh ? "Create profile" : "Sign in"}</button>
