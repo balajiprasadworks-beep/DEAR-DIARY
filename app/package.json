@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "^6.0.2",
-    "@fontsource/young-serif": "^6.0.2",
+    "@fontsource/cormorant-garamond": "^6.0.3",
     "@supabase/supabase-js": "^2.121.0",
     "canvas-confetti": "^1.9.4",
     "motion": "^15.1.0",

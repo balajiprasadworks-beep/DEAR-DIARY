@@ -1,5 +1,6 @@
 import { motion } from "motion/react"
 import { useState } from "react"
+import { Bloom } from "./Bloom"
 import { dayKey, fromKey, recaps, type Entry, type Journal } from "./journal"
 import type { Note } from "./link"
 import { Weather } from "./Weather"
@@ -15,7 +16,7 @@ export function Memories({ journal, open, notes }: { journal: Journal; open: (da
 
     const card = (e: Entry, label?: string) => (
         <motion.li key={(label ?? "") + e.date} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <button onClick={() => open(e.date)}>
+            <button data-mood={e.mood} onClick={() => open(e.date)}>
                 <Weather mood={e.mood} />
                 <span>
                     <strong>{label ?? longDate(e.date)}</strong>
@@ -44,7 +45,7 @@ export function Memories({ journal, open, notes }: { journal: Journal; open: (da
         return (
             <section>
                 <h1>Memories</h1>
-                <p>Your kept days will come back to you here. Start with today.</p>
+                <div className="empty panel"><Bloom size={150} /><p>Your kept days will come back to you here. Start with today.</p></div>
                 {letters}
             </section>
         )

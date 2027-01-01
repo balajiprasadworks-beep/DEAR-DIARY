@@ -1,16 +1,21 @@
-import confetti from "canvas-confetti"
 import { motion } from "motion/react"
 import { useState } from "react"
 import { addChip, dayKey, MOODS, orderedChips, prompt, removeEntry, saveEntry, type ChipKind, type Journal, type Mood } from "./journal"
 import { MOOD_NAME, Weather } from "./Weather"
 
-const heart = confetti.shapeFromPath({
-    path: "M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z",
-})
+const ICON: Record<string, string> = {
+    Amma: "🌸", Achan: "🌳", Brother: "🤝", Balaji: "💌", Friends: "🎈", Classmates: "📚", Teacher: "✏️", Myself: "🪞", God: "🪔",
+    Food: "🍛", "Call home": "📞", College: "🎓", Learning: "💡", "Small win": "🏆", Travel: "🚌", Rain: "🌧️", Rest: "😴", Laugh: "😄", Surprise: "🎁", Health: "🌿", Music: "🎵",
+}
 
-type Props = { journal: Journal; save: (j: Journal) => boolean; date: string; setDate: (d: string) => void }
+const greeting = () => {
+    const h = new Date().getHours()
+    return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"
+}
 
-export function Today({ journal, save, date, setDate }: Props) {
+type Props = { journal: Journal; save: (j: Journal) => boolean; date: string; setDate: (d: string) => void; onKept: () => void }
+
+export function Today({ journal, save, date, setDate, onKept }: Props) {
     const saved = journal.entries[date]
     const [mood, setMood] = useState<Mood | undefined>(saved?.mood)
     const [who, setWho] = useState(saved?.who ?? [])
@@ -24,15 +29,11 @@ export function Today({ journal, save, date, setDate }: Props) {
         const ok = save(saveEntry(journal, { date, mood, who, what, text: text.trim(), updatedAt: Date.now() }))
         if (!ok) return setStatus("Your phone could not save this. Free some space, then try again.")
         setStatus("Kept.")
-        void confetti({
-            particleCount: 28, spread: 70, startVelocity: 28, scalar: 1.4, ticks: 120,
-            origin: { y: 0.8 }, shapes: [heart], colors: ["#c8376b", "#f08aa8", "#f6c453"],
-            disableForReducedMotion: true,
-        })
+        onKept()
     }
 
     const chips = (kind: ChipKind, picked: string[], set: (v: string[]) => void, label: string) => (
-        <fieldset>
+        <fieldset className="panel">
             <legend>{label}</legend>
             <div className="chips">
                 {orderedChips(journal, kind).map((c) => (
@@ -44,7 +45,7 @@ export function Today({ journal, save, date, setDate }: Props) {
                             setStatus("")
                         }}
                     >
-                        {c}
+                        <span aria-hidden="true">{ICON[c] ?? "✨"}</span> {c}
                     </motion.button>
                 ))}
                 <button
@@ -67,6 +68,7 @@ export function Today({ journal, save, date, setDate }: Props) {
     return (
         <form onSubmit={(e) => { e.preventDefault(); keep() }}>
             <header className="sky" data-mood={mood}>
+                <p className="hello">{greeting()}</p>
                 <h1>{date === today ? "How was today?" : "How was that day?"}</h1>
                 <input
                     type="date" aria-label="Day" value={date} max={today}
@@ -86,7 +88,7 @@ export function Today({ journal, save, date, setDate }: Props) {
             </header>
             {chips("who", who, setWho, "Who was in it?")}
             {chips("what", what, setWhat, "What was it about?")}
-            <label className="line">
+            <label className="line panel">
                 <span>{prompt(who, what)}</span>
                 <textarea rows={3} value={text} onChange={(e) => { setText(e.target.value); setStatus("") }} />
             </label>

@@ -51,6 +51,7 @@ export function Settings({ journal, save, link }: { journal: Journal; save: (j: 
     return (
         <section>
             <h1>Settings</h1>
+            <div className="panel">
             <h2>Keep your journal safe</h2>
             <p>Your entries are only on this phone. Removing the app or losing the phone erases what is not backed up.</p>
             <p>{journal.lastBackup ? `Last backup: ${new Date(journal.lastBackup).toLocaleDateString()}` : "Not backed up yet."}</p>
@@ -63,12 +64,17 @@ export function Settings({ journal, save, link }: { journal: Journal; save: (j: 
                 />
             </label>
             <p className="status" role="status">{status}</p>
-            <NoteSettings {...link} />
+            </div>
+            <div className="panel"><NoteSettings {...link} /></div>
+            <div className="panel">
             <h2>Your choices</h2>
             {chips("who", "Who")}
             {chips("what", "What")}
+            </div>
+            <div className="panel">
             <h2>Add to Home Screen</h2>
             <p>In Safari, tap Share, then “Add to Home Screen”. Start writing after you have added it: the Home Screen app keeps its own journal.</p>
+            </div>
         </section>
     )
 }

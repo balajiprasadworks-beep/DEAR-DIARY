@@ -46,6 +46,7 @@ export function SendPage() {
     if (!session)
         return (
             <main>
+                <div className="sky-bg" aria-hidden="true"><i /><i /><i /></div>
                 <form onSubmit={(e) => { e.preventDefault(); void signIn() }}>
                     <h1>{claimed === false ? "Set up your notes page" : "Sign in"}</h1>
                     {claimed === false && (
@@ -64,6 +65,7 @@ export function SendPage() {
 
     return (
         <main>
+            <div className="sky-bg" aria-hidden="true"><i /><i /><i /></div>
             <form onSubmit={(e) => {
                 e.preventDefault()
                 void run(async () => {

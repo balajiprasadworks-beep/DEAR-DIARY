@@ -18,7 +18,7 @@ export function Calendar({ journal, open }: { journal: Journal; open: (date: str
                 <h1>{title}</h1>
                 <button aria-label="Next month" onClick={() => setMonth(new Date(y, m + 1, 1))}>›</button>
             </div>
-            <div className="grid">
+            <div className="grid panel">
                 {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="weekday">{d}</span>)}
                 {Array.from({ length: blanks }, (_, i) => <span key={`b${i}`} />)}
                 {Array.from({ length: days }, (_, i) => {
@@ -28,6 +28,7 @@ export function Calendar({ journal, open }: { journal: Journal; open: (date: str
                         <button
                             key={key} disabled={key > today} onClick={() => open(key)}
                             className={key === today ? "today" : undefined}
+                            data-mood={e?.mood}
                             aria-label={`${i + 1} ${title}${e ? `, has an entry` : ""}`}
                         >
                             {i + 1}

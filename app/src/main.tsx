@@ -1,5 +1,6 @@
 import "@fontsource-variable/nunito-sans"
-import "@fontsource/young-serif"
+import "@fontsource/cormorant-garamond/600.css"
+import "@fontsource/cormorant-garamond/700.css"
 import { createRoot } from "react-dom/client"
 import { App } from "./App"
 import { lazy, Suspense } from "react"
