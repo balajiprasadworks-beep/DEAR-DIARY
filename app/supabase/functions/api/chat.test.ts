@@ -3,7 +3,7 @@ import { chat } from "./chat"
 
 /** Just enough of the database client for chat.ts. */
 function fakeDb() {
-    const tables: Record<string, any[]> = { chat_member: [], chat_code: [], chat_message: [] }
+    const tables: Record<string, any[]> = { chat_member: [], chat_code: [], chat_message: [], chat_entry: [] }
     let n = 0
     const from = (name: string) => {
         const where: ((r: any) => boolean)[] = []
@@ -99,5 +99,24 @@ describe("chat", () => {
         const again = await s.call({ action: "chatJoin", code })
         expect((await s.call({ action: "chatList", token: again.token })).messages[0].mine).toBe(true)
         expect((await s.call({ action: "chatList", token: s.her })).status).toBe(401)
+    })
+    it("shows the other one only the days that were shared, and takes them back", async () => {
+        const s = await joined()
+        const entry = { mood: "sunny", who: ["Amma"], what: [], text: "good day", voice: true }
+        await s.call({ action: "chatShare", token: s.her, date: "2027-01-01", entry })
+        const seen = await s.call({ action: "chatDiary", token: s.him })
+        expect(seen.days).toEqual([{ date: "2027-01-01", mood: "sunny", who: ["Amma"], what: [], text: "good day" }])
+        expect((await s.call({ action: "chatDiary", token: s.her })).days).toEqual([])
+        await s.call({ action: "chatShare", token: s.her, date: "2027-01-01", entry: null })
+        expect((await s.call({ action: "chatDiary", token: s.him })).days).toEqual([])
+    })
+    it("passes on the name each one goes by, and forgets shared days when a phone is replaced", async () => {
+        const s = await joined()
+        await s.call({ action: "chatList", token: s.her, name: "her-name" })
+        expect((await s.call({ action: "chatList", token: s.him })).partner).toBe("her-name")
+        await s.call({ action: "chatShare", token: s.her, date: "2027-01-01", entry: { mood: "sunny", text: "x" } })
+        const { code } = await s.call({ action: "chatCode", token: s.him })
+        await s.call({ action: "chatJoin", code })
+        expect((await s.call({ action: "chatDiary", token: s.him })).days).toEqual([])
     })
 })

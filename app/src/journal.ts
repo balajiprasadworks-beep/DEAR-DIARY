@@ -11,6 +11,7 @@ export type Entry = {
     feeling?: string // the word she tapped
     tired?: boolean // saved by lighting the lamp
     voice?: boolean // a voice note is stored for this day
+    shared?: boolean // she switched on "share this day"
     updatedAt: number
 }
 export type Journal = {

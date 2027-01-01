@@ -14,7 +14,7 @@ import { backUp, backupDue, readLock } from "./safety"
 import { Settings } from "./Settings"
 import { readPref, writePref } from "./prefs"
 import { useJournal } from "./store"
-import { useChat } from "./chat"
+import { useChat, useShareSync } from "./chat"
 import { Us } from "./Us"
 import { findWallpaper } from "./wallpaper"
 import { Today } from "./Today"
@@ -59,6 +59,7 @@ export function App() {
     const linked = useLink(first ? Number(first.slice(8)) : null)
 
     const chat = useChat(tab === "Us" && !locked)
+    useShareSync(journal, chat.connected)
     // Their tired-night letters join the ones the lamp can open.
     const notes = [...chat.letters, ...linked.notes]
 
@@ -92,7 +93,7 @@ export function App() {
                         </button>
                     )}
                     <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
-                        {tab === "Today" && <Today key={date} journal={journal} save={save} date={date} setDate={setDate} notes={notes} onKept={setCelebrating} />}
+                        {tab === "Today" && <Today key={date} journal={journal} save={save} date={date} setDate={setDate} notes={notes} partner={chat.joined ? chat.partner || "my love" : undefined} onKept={setCelebrating} />}
                         {tab === "Calendar" && <Calendar journal={journal} open={open} />}
                         {tab === "Memories" && <Memories journal={journal} open={open} notes={linked.notes} />}
                         {tab === "Us" && <Us chat={chat} />}

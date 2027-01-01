@@ -23,9 +23,9 @@ const greeting = () => {
 }
 const usedIds = (): string[] => { try { return JSON.parse(localStorage.getItem(slot("replies")) ?? "[]") } catch { return [] } }
 
-type Props = { journal: Journal; save: (j: Journal) => boolean; date: string; setDate: (d: string) => void; notes: Note[]; onKept: (line: string) => void }
+type Props = { journal: Journal; save: (j: Journal) => boolean; date: string; setDate: (d: string) => void; notes: Note[]; partner?: string; onKept: (line: string) => void }
 
-export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
+export function Today({ journal, save, date, setDate, notes, partner, onKept }: Props) {
     const saved = journal.entries[date]
     const [mood, setMood] = useState<Mood | undefined>(saved?.mood)
     const [feeling, setFeeling] = useState(saved?.feeling)
@@ -33,6 +33,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     const [what, setWhat] = useState(saved?.what ?? [])
     const [text, setText] = useState(saved?.text ?? "")
     const [why, setWhy] = useState(saved?.why ?? "")
+    const [shared, setShared] = useState(!!saved?.shared)
     const [status, setStatus] = useState("")
     const [voice, setVoice] = useState(!!saved?.voice)
     // A note recorded but not yet kept is still there when she comes back.
@@ -81,7 +82,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
         return r
     }
     const entry = (m: Mood, more: Partial<Entry> = {}): Entry =>
-        ({ date, mood: m, feeling, who, what, text: text.trim(), why: why.trim() || undefined, voice: voice || undefined, updatedAt: Date.now(), ...more })
+        ({ date, mood: m, feeling, who, what, text: text.trim(), why: why.trim() || undefined, voice: voice || undefined, shared: shared || undefined, updatedAt: Date.now(), ...more })
 
     const keep = () => {
         if (!mood) return
@@ -200,13 +201,23 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                 {text && <p className="words"><em>{text}</em></p>}
                 {voice && <p>🎙️ Voice note</p>}
             </div>
+            {partner && (
+                <label className="share">
+                    <span><strong>Share this day with {partner}</strong><small>{shared ? "💞 They can read this day once it's kept" : "🔒 Only you can read it"}</small></span>
+                    <input type="checkbox" role="switch" checked={shared} onChange={(e) => {
+                        setShared(e.target.checked)
+                        // On a kept day the switch takes effect at once, without keeping again.
+                        if (saved) save(saveEntry(journal, { ...saved, shared: e.target.checked || undefined, updatedAt: Date.now() }))
+                    }} />
+                </label>
+            )}
             <button type="button" className="keep" onClick={keep}>Keep it, love 🎉</button>
             {saved && (
                 <button type="button" className="quiet" onClick={() => {
                     if (!window.confirm("Delete this day, love? It won't come back.")) return
                     save(removeEntry(journal, date))
                     void dropVoice(date); setVoice(false)
-                    setMood(undefined); setFeeling(undefined); setWho([]); setWhat([]); setText(""); setWhy(""); setStep([0, -1]); setStatus("Deleted.")
+                    setMood(undefined); setShared(false); setFeeling(undefined); setWho([]); setWhat([]); setText(""); setWhy(""); setStep([0, -1]); setStatus("Deleted.")
                 }}>Delete this entry</button>
             )}
         </>,

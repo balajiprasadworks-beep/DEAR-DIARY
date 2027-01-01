@@ -1,17 +1,21 @@
 // The phone's side of "Us". The chat token is the only thing kept.
 import { createClient } from "@supabase/supabase-js"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { api, ApiError, SUPABASE_KEY, SUPABASE_URL } from "./api"
+import type { Entry, Journal } from "./journal"
 import { currentProfile, loginEmail, slot } from "./profile"
 
 export type Message = { id: string; body: string; created_at: string; mine: boolean; letter: boolean }
-type List = { joined: boolean; messages: Message[]; letters: Message[] }
+export type SharedDay = Pick<Entry, "date" | "mood" | "feeling" | "who" | "what" | "text" | "why">
+type List = { joined: boolean; partner?: string | null; messages: Message[]; letters: Message[] }
 
 const EMPTY: List = { joined: false, messages: [], letters: [] }
 const read = <T,>(key: string, fallback: T): T => {
     try { return JSON.parse(localStorage.getItem(slot(key)) ?? "") ?? fallback } catch { return fallback }
 }
 export const chatToken = () => read<string>("chat", "")
+export const myName = () => localStorage.getItem(slot("username")) ?? read("chatName", "")
+export const setMyName = (name: string) => localStorage.setItem(slot("chatName"), JSON.stringify(name.trim()))
 
 /** Also used by the hug button, which sends outside the chat screen. */
 export const sendToChat = (body: string, letter = false) => {
@@ -27,11 +31,13 @@ export function useChat(open: boolean) {
 
     const keep = (next: string) => {
         localStorage.setItem(slot("chat"), JSON.stringify(next))
+        localStorage.removeItem(slot("shared"))
         setToken(next)
     }
     const forget = () => {
         localStorage.removeItem(slot("chat"))
         localStorage.removeItem(slot("chatList"))
+        localStorage.removeItem(slot("shared"))
         setToken(""); setList(EMPTY)
     }
 
@@ -39,7 +45,7 @@ export function useChat(open: boolean) {
         const token = chatToken()
         if (!token) return
         try {
-            const next = await api<List>({ action: "chatList", token })
+            const next = await api<List>({ action: "chatList", token, name: myName() })
             localStorage.setItem(slot("chatList"), JSON.stringify(next))
             setList(next)
         } catch (e) {
@@ -76,20 +82,55 @@ export function useChat(open: boolean) {
     /** Makes a code. The first time, the password shows this really is a diary owner. */
     const createCode = async (password?: string) => {
         if (token) return (await api<{ code: string }>({ action: "chatCode", token })).code
-        const email = loginEmail(localStorage.getItem(slot("username")) ?? read("chatName", ""))
+        const email = loginEmail(myName())
         const signIn = email ? await auth.signInWithPassword({ email, password: password ?? "" }) : undefined
         if (!signIn || signIn.error || signIn.data.user.id !== currentProfile()) throw new Error("That username and password do not match this diary.")
-        const made = await api<{ token: string; code: string }>({ action: "chatStart" }, signIn.data.session.access_token)
+        const made = await api<{ token: string; code: string }>({ action: "chatStart", name: myName() }, signIn.data.session.access_token)
         keep(made.token)
         return made.code
     }
-    const join = async (code: string) => keep((await api<{ token: string }>({ action: "chatJoin", code })).token)
+    const join = async (code: string) => keep((await api<{ token: string }>({ action: "chatJoin", code, name: myName() })).token)
     const send = async (body: string, letter: boolean) => {
         const result = await sendToChat(body, letter)
         await refresh()
         return result
     }
 
-    return { connected: !!token, ...list, createCode, join, send, alerts, forget }
+    const diary = useCallback(async () => (await api<{ days: SharedDay[] }>({ action: "chatDiary", token: chatToken() })).days, [])
+
+    return { connected: !!token, ...list, refresh, diary, createCode, join, send, alerts, forget }
 }
 export type ChatState = ReturnType<typeof useChat>
+
+/**
+ * Keeps the server's copy matching the switches on this phone: shared days go up (again after an edit),
+ * switched-off or deleted days come down. What failed is tried again on the next change or return.
+ */
+export function useShareSync(journal: Journal, connected: boolean) {
+    const latest = useRef(journal)
+    latest.current = journal
+    const queue = useRef(Promise.resolve())
+
+    useEffect(() => {
+        if (!connected) return
+        const sync = async () => {
+            const token = chatToken()
+            const sent = read<Record<string, string>>("shared", {})
+            const want: Record<string, string> = {}
+            for (const e of Object.values(latest.current.entries))
+                if (e.shared) want[e.date] = JSON.stringify({ mood: e.mood, feeling: e.feeling, who: e.who, what: e.what, text: e.text, why: e.why })
+            for (const date of new Set([...Object.keys(sent), ...Object.keys(want)])) {
+                if (sent[date] === want[date]) continue
+                await api({ action: "chatShare", token, date, entry: want[date] ? JSON.parse(want[date]) : null })
+                if (want[date]) sent[date] = want[date]
+                else delete sent[date]
+                localStorage.setItem(slot("shared"), JSON.stringify(sent))
+            }
+        }
+        const run = () => { queue.current = queue.current.then(sync).catch(() => {}) }
+        run()
+        window.addEventListener("online", run)
+        document.addEventListener("visibilitychange", run)
+        return () => { window.removeEventListener("online", run); document.removeEventListener("visibilitychange", run) }
+    }, [journal, connected])
+}

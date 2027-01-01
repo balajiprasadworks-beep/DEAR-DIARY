@@ -9,6 +9,11 @@ type Tools = {
     send: (subscription: unknown) => Promise<"sent" | "gone" | "failed">
 }
 type Reply = { body: unknown; status?: number }
+const cleanName = (n: unknown) => String(n ?? "").trim().slice(0, 30) || null
+const words = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : undefined)
+const list = (v: unknown) => (Array.isArray(v) ? v.slice(0, 30).map((s) => String(s).slice(0, 30)) : [])
+/** Only what the other person is meant to read; anything else a phone sends is dropped. */
+const day = (e: any) => ({ mood: words(e.mood, 10), feeling: words(e.feeling, 30), who: list(e.who), what: list(e.what), text: words(e.text, 4000) ?? "", why: words(e.why, 1000) })
 const no = (error: string, status = 400): Reply => ({ body: { error }, status })
 
 export async function chat(body: any, t: Tools): Promise<Reply> {
@@ -29,8 +34,11 @@ export async function chat(body: any, t: Tools): Promise<Reply> {
         const token = t.newToken()
         const token_hash = await t.hash(token)
         let member: any = await check(db.from("chat_member").select("*").eq("user_id", user_id).maybeSingle())
-        if (member) await check(db.from("chat_member").update({ token_hash, subscription: null }).eq("id", member.id))
-        else member = await check(db.from("chat_member").insert({ pair: crypto.randomUUID(), user_id, token_hash }).select().single())
+        if (member) {
+            await check(db.from("chat_member").update({ token_hash, subscription: null }).eq("id", member.id))
+            // A fresh phone shares again only what is still switched on there.
+            await check(db.from("chat_entry").delete().eq("sender", member.id))
+        } else member = await check(db.from("chat_member").insert({ pair: crypto.randomUUID(), user_id, token_hash, name: cleanName(body.name) }).select().single())
         return { body: { token, code: await codeFor(member) } }
     }
 
@@ -44,8 +52,10 @@ export async function chat(body: any, t: Tools): Promise<Reply> {
         // A chat holds two. Joining again (new phone, reinstall) takes over the second place and keeps the words.
         const members: any[] = await check(db.from("chat_member").select("*").eq("pair", pair))
         const other = members.find((m) => m.id !== maker)
-        if (other) await check(db.from("chat_member").update({ token_hash, subscription: null }).eq("id", other.id))
-        else await check(db.from("chat_member").insert({ pair, token_hash }))
+        if (other) {
+            await check(db.from("chat_member").update({ token_hash, subscription: null }).eq("id", other.id))
+            await check(db.from("chat_entry").delete().eq("sender", other.id))
+        } else await check(db.from("chat_member").insert({ pair, token_hash, name: cleanName(body.name) }))
         return { body: { token } }
     }
 
@@ -61,12 +71,27 @@ export async function chat(body: any, t: Tools): Promise<Reply> {
             await check(db.from("chat_member").update({ subscription: s?.endpoint?.startsWith("https://") ? s : null }).eq("id", me.id))
             return { body: { ok: true } }
         }
+        case "chatShare": {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date)) return no("That day is not valid.")
+            await check(db.from("chat_entry").delete().eq("sender", me.id).eq("day", body.date))
+            if (body.entry) await check(db.from("chat_entry").insert({ pair: me.pair, sender: me.id, day: body.date, entry: day(body.entry) }))
+            return { body: { ok: true } }
+        }
+        case "chatDiary": {
+            const other = await partner()
+            const rows: any[] = other ? await check(db.from("chat_entry").select("*").eq("sender", other.id).order("day", { ascending: false }).limit(400)) : []
+            return { body: { days: rows.map((r) => ({ ...r.entry, date: r.day })) } }
+        }
         case "chatList": {
+            const name = cleanName(body.name)
+            if (name && name !== me.name) await check(db.from("chat_member").update({ name }).eq("id", me.id))
+            const other = await partner()
             const rows: any[] = await check(db.from("chat_message").select("*").eq("pair", me.pair).order("created_at", { ascending: false }).limit(200))
             const out = (m: any) => ({ id: m.id, body: m.body, created_at: m.created_at, mine: m.sender === me.id, letter: m.letter })
             return {
                 body: {
-                    joined: !!await partner(),
+                    joined: !!other,
+                    partner: other?.name ?? null,
                     // A letter for a tired night stays out of the other person's chat until the lamp is lit.
                     messages: rows.filter((m) => !m.letter || m.sender === me.id).reverse().map(out),
                     letters: rows.filter((m) => m.letter && m.sender !== me.id).map(out),

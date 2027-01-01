@@ -149,6 +149,8 @@ Deno.serve(async (req) => {
             case "chatCode":
             case "chatAlerts":
             case "chatList":
+            case "chatShare":
+            case "chatDiary":
             case "chatSend": {
                 const out = await chat(body, {
                     db, check, hash, newCode: linkCode,

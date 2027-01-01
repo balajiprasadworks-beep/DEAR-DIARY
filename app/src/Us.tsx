@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react"
-import type { ChatState } from "./chat"
+import { myName, setMyName, type ChatState, type SharedDay } from "./chat"
+import { fromKey } from "./journal"
+import { Weather } from "./Weather"
 import { slot } from "./profile"
 
 export function Us({ chat }: { chat: ChatState }) {
@@ -14,6 +16,16 @@ export function Us({ chat }: { chat: ChatState }) {
     const [allowed, setAllowed] = useState(() => "Notification" in window && Notification.permission === "granted")
     const end = useRef<HTMLDivElement>(null)
     const saved = localStorage.getItem(slot("username"))
+    const [reading, setReading] = useState(false)
+    const [days, setDays] = useState<SharedDay[]>()
+    const [named, setNamed] = useState(() => !!myName())
+    const partner = chat.partner || "My love"
+
+    const read = () => {
+        setReading(true); setStatus("")
+        window.scrollTo(0, 0)
+        chat.diary().then(setDays).catch((e) => setStatus(e instanceof Error ? e.message : "Something went wrong."))
+    }
 
     const run = async (job: () => Promise<unknown>) => {
         setBusy(true); setStatus("")
@@ -21,7 +33,7 @@ export function Us({ chat }: { chat: ChatState }) {
         setBusy(false)
     }
     const create = () => run(async () => {
-        if (!saved) localStorage.setItem(slot("chatName"), JSON.stringify(name))
+        if (!saved) setMyName(name)
         setCode(await chat.createCode(password))
         setPassword("")
     })
@@ -42,8 +54,9 @@ export function Us({ chat }: { chat: ChatState }) {
                     <button className="keep" disabled={busy}>{chat.connected ? "Make a new code" : "Create code"}</button>
                     {showCode}
                 </form>
-                <form className="panel" onSubmit={(e) => { e.preventDefault(); void run(() => chat.join(typed)) }}>
+                <form className="panel" onSubmit={(e) => { e.preventDefault(); void run(() => { if (!saved) setMyName(name); return chat.join(typed) }) }}>
                     <h2>Join with a code</h2>
+                    {!saved && <label className="field">Your name<input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required /></label>}
                     <label className="field">Their code<input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" required /></label>
                     <button className="keep" disabled={busy}>Join</button>
                 </form>
@@ -51,9 +64,42 @@ export function Us({ chat }: { chat: ChatState }) {
             </>
         )
 
+    if (reading)
+        return (
+            <>
+                <button type="button" className="chip" onClick={() => setReading(false)}>← Back to chat</button>
+                <h1>{partner}'s diary</h1>
+                {days?.length === 0 && <p>No days shared yet.</p>}
+                {!days && !status && <p>Opening…</p>}
+                <ul className="cards">
+                    {days?.map((d) => (
+                        <li key={d.date} className="card shared-day" data-mood={d.mood}>
+                            <Weather mood={d.mood} />
+                            <span>
+                                <strong>{fromKey(d.date).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long", year: "numeric" })}</strong>
+                                {d.text && <span className="words">{d.text}</span>}
+                                {d.why && <span className="words why">{d.why}</span>}
+                                <small>{[d.feeling, ...d.who, ...d.what].filter(Boolean).join(" · ")}</small>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+                <p className="status" role="status">{status}</p>
+            </>
+        )
+
     return (
         <>
-            <h1>Us</h1>
+            <button type="button" className="who" onClick={read}>
+                <span className="face" aria-hidden="true">{partner[0].toUpperCase()}</span>
+                <span><strong>{partner}</strong><small>Tap to read their diary ›</small></span>
+            </button>
+            {!named && (
+                <form className="composer" onSubmit={(e) => { e.preventDefault(); setMyName(name); setNamed(true); void chat.refresh() }}>
+                    <input type="text" aria-label="Your name" placeholder="Your name, for them to see" value={name} onChange={(e) => setName(e.target.value)} required />
+                    <button className="keep">Save</button>
+                </form>
+            )}
             {!allowed && (
                 <button className="keep" disabled={busy} onClick={() => void run(async () => { await chat.alerts(true); setAllowed(true) })}>Turn on alerts</button>
             )}

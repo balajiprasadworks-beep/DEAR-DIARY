@@ -236,3 +236,13 @@ h3 { font-size: .95rem; }
 .composer .keep { min-height: 52px; padding: 0 1.4rem; }
 
 .panel + .panel { margin-top: .9rem; }
+
+/* The other one's name on top, and shared days */
+.who { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; padding: .6rem .9rem; margin-bottom: .6rem; border-radius: 1.4rem; background: var(--glass); border: 1px solid var(--edge); box-shadow: var(--lift); }
+.who .face { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #fff; font-weight: 800; font-size: 1.3rem; }
+.who > span:last-child, .shared-day > span, .share > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.who small, .share small { color: var(--soft); font-size: .8rem; }
+.shared-day { display: flex; gap: .8rem; align-items: flex-start; }
+.share { display: flex; align-items: center; justify-content: space-between; gap: .8rem; width: 100%; text-align: left; padding: .8rem 1rem; border-radius: 1.4rem; background: #fff; border: 1px solid var(--edge); box-shadow: var(--lift); }
+.share input { appearance: none; flex: none; width: 56px; height: 33px; border-radius: 99px; background: #ddd0e2 radial-gradient(circle, #fff 12px, transparent 13px) no-repeat left center / 33px 33px; transition: background-position .25s, background-color .25s; }
+.share input:checked { background-color: var(--rose); background-position: right center; }
