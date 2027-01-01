@@ -2,9 +2,13 @@
   "name": "check-examples",
   "private": true,
   "type": "module",
-  "scripts": { "check": "node check.js" },
+  "scripts": {
+    "check": "node check.js"
+  },
   "dependencies": {
+    "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^19",
+    "canvas-confetti": "^1.9.4",
     "motion": "15.1.0",
     "motion-v": "2.15.0",
     "react": "^19",

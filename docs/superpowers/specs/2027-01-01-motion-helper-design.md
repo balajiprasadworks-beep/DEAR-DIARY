@@ -16,3 +16,5 @@ contributor tool for the Motion repository.
 - Contributor plugin for the Motion repo: a different audience.
 
 **Left to the builder:** file layout inside the standard plugin structure, reference wording.
+
+**Added later (2027-01-01):** a `confetti` skill for canvas-confetti, a separate library.

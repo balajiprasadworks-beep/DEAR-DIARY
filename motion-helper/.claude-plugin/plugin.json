@@ -1,8 +1,8 @@
 {
   "name": "motion-helper",
-  "version": "0.1.0",
-  "description": "Unofficial helper for writing and reviewing Motion animations in React, Vue and JavaScript.",
+  "version": "0.2.0",
+  "description": "Unofficial helper for writing and reviewing Motion animations in React, Vue and JavaScript, plus canvas-confetti effects.",
   "author": { "name": "balajiprasadworks-beep" },
   "license": "MIT",
-  "keywords": ["motion", "framer-motion", "animation", "react", "vue"]
+  "keywords": ["motion", "framer-motion", "animation", "react", "vue", "confetti"]
 }

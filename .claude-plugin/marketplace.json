@@ -3,6 +3,6 @@
   "description": "Plugins from the dear-diary repository.",
   "owner": { "name": "balajiprasadworks-beep" },
   "plugins": [
-    { "name": "motion-helper", "source": "./motion-helper", "description": "Write and review Motion animations." }
+    { "name": "motion-helper", "source": "./motion-helper", "description": "Write and review Motion animations, and add confetti effects." }
   ]
 }
