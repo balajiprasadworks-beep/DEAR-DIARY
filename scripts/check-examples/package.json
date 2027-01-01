@@ -1,0 +1,16 @@
+{
+  "name": "check-examples",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node check.js" },
+  "dependencies": {
+    "@types/react": "^19",
+    "motion": "15.1.0",
+    "motion-v": "2.15.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "^5",
+    "vue": "^3.5",
+    "vue-tsc": "^3"
+  }
+}
