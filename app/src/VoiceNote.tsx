@@ -41,7 +41,7 @@ export function VoiceNote({ date, onChange, playOnly }: { date: string; onChange
             setRecording(true)
             timer.current = setTimeout(() => r.state === "recording" && r.stop(), LIMIT)
         } catch {
-            setProblem("The microphone is not available. Allow it in your phone's settings.")
+            setProblem("I can't reach the mic, love. Allow it in your phone's settings.")
         }
     }
 
@@ -57,7 +57,7 @@ export function VoiceNote({ date, onChange, playOnly }: { date: string; onChange
             {url && !recording && <audio controls src={url} />}
             {recording
                 ? <button type="button" className="chip recording" onClick={() => recorder.current?.stop()}>⏹ Stop recording</button>
-                : <button type="button" className="chip" onClick={start}>🎙️ {url ? "Record again" : "Say it instead"}</button>}
+                : <button type="button" className="chip" onClick={start}>🎙️ {url ? "Record again" : "Tell me in your voice"}</button>}
             {url && !recording && <button type="button" className="quiet" onClick={remove}>Delete voice note</button>}
             {problem && <p role="status">{problem}</p>}
         </div>

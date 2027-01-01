@@ -12,100 +12,100 @@ const L = (good: string, okay: string, hard: string): Lines => ({ good: good.spl
 
 // {who} is replaced by the name on the chip she tapped.
 const WHO: Record<string, Lines> = {
-    Amma: L("{who} was part of a good day. Hold on to that one.|A day with {who} in it, and a bright one. Lovely.|Maybe tell {who} she was in your good news today.",
-        "{who} was in your day. Even ordinary moments with her count.|A quiet day with {who} somewhere in it.|Was there a small thing {who} said that stayed with you?",
-        "Something about today involved {who}, and it was heavy. You can take it slowly.|Days with {who} can carry big feelings. Yours are allowed.|You don't have to sort out anything with {who} tonight."),
-    Achan: L("{who} made it into a good day. Nice one to remember.|A bright day with {who} in it. Keep that.|Maybe let {who} know he was part of it.",
-        "{who} was in today's story. Quiet moments count too.|An ordinary day with {who} nearby. Saved.|Anything {who} did today that you'd like to remember?",
-        "Today had {who} in it and it wasn't easy. Be gentle with yourself.|Feelings around {who} can be big. No need to tidy them tonight.|Whatever happened with {who}, you can set it down for now."),
-    Brother: L("Your brother in a good day: worth keeping.|Sounds like {who} added to the brightness.|One for the sibling memory box.",
-        "{who} was around today. Small sibling moments add up.|A regular day with {who} in it.|Did {who} do anything very {who}-like today?",
-        "Today with {who} sounds hard. It's okay to need some space.|Worry or quarrel, it's a lot to hold. Rest first.|Whatever it was with {who}, tonight can just be quiet."),
-    Balaji: L("Balaji in a good day. This one's a keeper.|A bright day with him in it. Saved with a little heart.|Some days are sweeter for who's in them.",
-        "Balaji was part of today. The everyday bits matter too.|A calm one with him somewhere in it.|Anything from today you'd like to tell him?",
-        "Today involved Balaji and felt heavy. Your feelings are allowed, whatever they are.|Even with someone you love, some days are hard.|Nothing needs solving tonight. Talk when you're ready."),
-    Friends: L("Friends made it a good one. Which moment would you replay?|Good company, good day.|Those are the people to keep.",
-        "Friends were around. Even a short chat counts.|An ordinary day with your people in it.|Anyone you were glad to see?",
-        "Friend things can sting. Take your time with it.|If today with friends felt off, it doesn't decide what comes next.|You can reply to them tomorrow. Tonight is yours."),
-    Classmates: L("A good day with your classmates. Nice.|Class was kinder than usual today, it seems.|Worth remembering who made it easy.",
-        "Classmates, classes, the usual. Saved.|A steady day among classmates.|Anyone there who made it a bit lighter?",
-        "Being around classmates felt hard today. You're out of it for now.|Not every room feels easy. That's not a verdict on you.|Leave the class chatter for tomorrow."),
-    Teacher: L("A teacher in a good day. Did something click?|Nice when class leaves you feeling good.|Keep that encouragement somewhere handy.",
-        "A teacher was part of today. Saved.|Anything they said worth keeping?|A regular study day.",
-        "A hard moment with a teacher can replay in your head. It can wait till morning.|One difficult exchange doesn't measure what you can do.|That sounds uncomfortable. Be on your own side tonight."),
-    Myself: L("You showed up for yourself, and it was a good day.|Time with you, well spent.|Notice what worked today. You might want it again.",
-        "A day with yourself. Quiet can be fine.|Just you today, and that's enough to record.|What did you need today?",
-        "You're the one carrying today. Go softly with yourself.|Talk to yourself the way you would to a friend tonight.|You don't have to be at your best to be worth looking after."),
-    God: L("A good day, with God close to your thoughts.|Something to be thankful for in your own way.|A bright day to offer up.",
-        "God was in your thoughts today. Saved.|A quiet day of faith.|May tonight feel settled.",
-        "You brought a hard day to God. May you find some rest.|It's all right to pray tired, or without words.|May tonight hold a little peace for you."),
+    Amma: L("{who} was in your good day. Love that.|A happy {who} day for my girl.|Tell {who} she made your good list.",
+        "{who} was around. Cosy, no?|A quiet day with {who} in it.|Did {who} say something very {who}?",
+        "{who} and a heavy day. Come here, love.|Big feelings around her are okay.|Nothing to sort with {who} tonight."),
+    Achan: L("{who} in your happy news. Sweet.|A bright day with {who}. Keep it.|Let {who} know, he'd like that.",
+        "{who} was in today's story.|An easy day with {who} nearby.|What did {who} do today?",
+        "Heavy day with {who} in it. Gently, love.|You needn't tidy those feelings tonight.|Set it down for now, my girl."),
+    Brother: L("You and your brother, a good day. Cute.|{who} added to the fun, hm?|Memory box: one nice sibling moment.",
+        "{who} was around. Surviving?|A regular day with {who}.|What did {who} do this time?",
+        "{who} stuff being hard? Take space.|Worry or fight, rest first, love.|Let tonight be quiet."),
+    Balaji: L("Me in your good day? Best feeling.|A happy day with me in it. Keeping that.|You're the sweet part of mine too.",
+        "I was in your day. That makes me smile.|A calm one with me somewhere in it.|What would you tell me about today?",
+        "A heavy day with me in it. I'm sorry, love.|Loving someone can still hurt sometimes.|Talk to me when you're ready."),
+    Friends: L("Friends made it fun! Best moment?|Good company for my girl.|Keep those people.",
+        "Friends were around. Nice.|An ordinary day with your people.|Who were you happiest to see?",
+        "Friends hurting you? Aww, love.|One off day doesn't end a friendship.|Reply tomorrow. Tonight is yours."),
+    Classmates: L("Good day with classmates. Nice.|Class was kind to you for once.|Remember who made it easy.",
+        "Classmates and classes. The usual.|A steady day, love.|Anyone make it lighter?",
+        "Class people being hard? You're out now.|That room doesn't decide your worth.|Leave the chatter for tomorrow."),
+    Teacher: L("A teacher in a good day. Something clicked?|Nice when class leaves you smiling.|Keep that encouragement, clever girl.",
+        "A teacher was part of today.|Did they say anything worth keeping?|A regular study day, love.",
+        "A hard moment can replay. Let it wait.|One exchange doesn't measure you.|Be on your own side tonight. I am."),
+    Myself: L("You showed up for you. Proud.|Time with yourself, well spent.|Notice what worked, do it again.",
+        "A day with yourself. Nice and quiet.|Just you today, and that's enough.|What did you need today, love?",
+        "Go softly with my girl tonight.|Talk to yourself like a dear friend.|You don't need to be at your best."),
+    God: L("A good day with God in your thoughts.|Something to be thankful for.|A bright day to offer up.",
+        "God was in your thoughts today.|A quiet day of faith.|May tonight feel settled, love.",
+        "May you find some rest tonight.|Praying tired is still praying.|May tonight hold a little peace."),
 }
 
 const WHAT: Record<string, Lines> = {
-    Food: L("Good food, good day. What was on the plate?|A tasty memory, saved.|That meal earned its place here.",
-        "Food made the notes today. Comfort or just dinner?|A meal worth a mention.|Saved, with the menu in mind.",
-        "Food was part of a hard day. Be kind to yourself about it.|Some days eating is just one more thing. Go easy.|Something warm and some rest may be enough for tonight."),
-    "Call home": L("A call home on a good day. Lovely.|Home sounded nice today.|Voices you love, saved.",
-        "You were in touch with home. Saved.|A regular call, which is its own comfort.|Anything from home you want to keep?",
-        "Home can stir up a lot. Take a breath.|Calls can leave you missing people, or tired. Either is okay.|You don't need to replay the call tonight."),
-    College: L("College gave you something good today.|A good campus day. What made it?|Bank this one for a slower week.",
-        "College as usual. Steady counts.|Another day on campus, done.|Anything small from college worth noting?",
-        "College sounds heavy today. You don't have to sort it all out tonight.|You got through a college day. That's enough for now.|The work will be there tomorrow. Rest is allowed."),
-    Learning: L("Something clicked? Enjoy that.|Learning and a good day together. Nice.|Future you may like reading what you learned.",
-        "You picked something up today. It adds up.|Slow learning is still learning.|What stuck with you?",
-        "Learning on a hard day takes effort.|If nothing went in today, that happens.|Close the books. Your head has done enough."),
-    "Small win": L("A win! Enjoy it properly before the next thing.|That one counts. Well done.|Small wins are worth saving.",
-        "An okay day with a win in it. Good spot.|You found one that worked. Nice.|Not a huge day, still a win.",
-        "A win on a hard day is no small thing.|Even today, something went right. No need to feel cheerful about it.|You managed that while it was hard."),
-    Travel: L("A good day on the move. Where to?|Journeys make nice memories.|Saved, window seat and all.",
-        "Out and about today. Saved.|A travelling day. Rest your feet.|Anything you noticed on the way?",
-        "Travel can drain you. Settle in and rest.|A rough journey on top of everything is a lot.|You're done moving for now. Breathe."),
-    Rain: L("Rain on a good day. Did you stop to watch?|A happy rainy one.|The smell after rain, saved.",
-        "Rain kept you company today.|A grey, quiet sort of day.|Good weather for something warm.",
-        "Rain outside, heaviness inside. Get warm and dry.|Let the rain do the talking tonight.|A day for a blanket and nothing much."),
-    Rest: L("Rest and a good day. That's the stuff.|You gave yourself a breather. Nice.|Well rested looks good on a day.",
-        "Some rest in an okay day. Useful.|A slower day is still a day.|Did the rest help a little?",
-        "Rest is a good answer to a day like this.|Needing rest isn't falling behind.|Lie down. Nothing else is required of this entry."),
-    Laugh: L("You laughed. What set it off?|A laughing day, saved.|Write down the joke before it escapes.",
-        "A laugh in an ordinary day. Good find.|One giggle is worth noting.|What got the laugh?",
-        "A laugh can sit right beside a hard day. Both are real.|Glad there was one lighter moment.|The laugh doesn't cancel the rest, and it doesn't have to."),
-    Surprise: L("A happy surprise! Saved before you forget the details.|Those are the fun ones.|Today had a twist, a nice one.",
-        "Something unexpected today. How did it land?|A surprise in an ordinary day.|Saved, whatever kind it was.",
-        "Surprises aren't always kind. Give it time.|The unexpected can knock you about. Steady first.|You don't have to know what to do with it yet."),
-    Health: L("Feeling good in yourself is worth noting.|A healthy sort of day. Nice.|Saved. Remember what helped.",
-        "Health was on your mind. Listen to what you need.|A check-in with yourself. Good.|Anything your body was asking for?",
-        "Feeling unwell makes everything harder. Rest, and tell someone if it doesn't ease.|Your body may need care tonight. A doctor can help if this carries on.|Go gently. You don't have to push through."),
-    Music: L("A good day with a soundtrack. Which song?|Music and brightness. Lovely pairing.|Save the song name so you can find this day again.",
-        "Music kept you company.|A song in an ordinary day.|What were you listening to?",
-        "Let a song sit with you. Nothing to do.|Music can hold what words can't.|Put on something soft and let the day end."),
+    Food: L("Good food, happy girl. What was it?|A tasty one, saved.|That meal earned a mention.",
+        "Food made the notes. Cute.|Eaten? Good.|What was on your plate, love?",
+        "Be kind to yourself about food today.|Eating can feel like a chore. Go easy.|Something warm, then rest."),
+    "Call home": L("A nice call home. Lovely.|Home sounded sweet today.|Voices you love, saved.",
+        "Touched base with home. Good.|A regular call is comfort too.|Anything from home to keep?",
+        "Home can stir up a lot. Breathe.|Missing them or tired, both okay.|No need to replay the call."),
+    College: L("College gave you something good!|A good campus day. What made it?|Bank this for a slow week.",
+        "College as usual, love.|Another campus day done.|Anything small worth noting?",
+        "College heavy? Not all tonight.|You got through it. Enough.|Work will wait. Rest."),
+    Learning: L("Something clicked? Enjoy it.|Learning and smiling. Nice.|Future you will like this.",
+        "You picked up something today.|Slow learning is still learning.|What stuck, pretty?",
+        "Learning while low is hard.|Nothing went in? Happens.|Close the books, love."),
+    "Small win": L("A win! Enjoy it properly.|That one counts. Well done, love.|Small wins get big cheers from me.",
+        "A win in an okay day. Nice spot.|One thing worked. Yay.|Not huge, still a win.",
+        "A win today is no small thing.|Something went right. No need to be cheery.|You did that while it was hard."),
+    Travel: L("Happy travels! Where to?|Journeys make nice memories.|Saved, window seat and all.",
+        "Out and about today.|Travel day. Rest your feet.|Notice anything on the way?",
+        "Travel drains. Settle in, love.|A rough ride on top of it all.|You've stopped now. Breathe."),
+    Rain: L("Rain on a good day. Did you watch?|A happy rainy one.|That after-rain smell, saved.",
+        "Rain kept you company.|A grey, quiet sort of day.|Weather for something warm.",
+        "Heavy inside and out? Get warm.|Let the rain talk tonight.|Blanket, and nothing much."),
+    Rest: L("Rest and a good day. Perfect.|You took a breather. Good girl.|Well rested looks pretty on you.",
+        "Some rest in an okay day.|A slower day is still a day.|Did it help a bit, love?",
+        "Rest is the right answer today.|Needing it isn't falling behind.|Lie down. Nothing else needed."),
+    Laugh: L("You laughed! What started it?|A laughing day. My favourite.|Note the joke for me.",
+        "A laugh in a plain day. Good.|One giggle is worth noting.|What got you?",
+        "A laugh beside a hard day. Both real.|Glad there was one light bit.|It doesn't have to cancel the rest."),
+    Surprise: L("A happy surprise! Write it before you forget.|Those are the fun ones.|Nice twist today.",
+        "Something unexpected. How was it?|A surprise on a normal day.|Saved, whatever kind it was.",
+        "Not all surprises are kind. Give it time.|Steady first, love.|No need to know what to do yet."),
+    Health: L("Feeling good? Love that.|A healthy sort of day.|Remember what helped.",
+        "Listen to what you need, love.|Checking in on yourself. Good.|What's your body asking for?",
+        "Unwell makes everything harder. Rest.|If it doesn't ease, see a doctor. This one insists.|Go gently, no pushing."),
+    Music: L("A good day with a soundtrack. Which song?|Music and my happy girl.|Save the song name.",
+        "Music kept you company.|A song in the middle of it all.|What were you listening to?",
+        "Let a song sit with you.|Music holds what words can't.|Something soft, then sleep."),
 }
 
 // Things she typed. Checked only for a hard or okay day, or a good day with no negative words.
 const SITUATIONS: { id: string; match: RegExp; lines: Partial<Lines> }[] = [
     { id: "exam", match: /\b(exam|exams|test|viva|internal|internals|assignment|deadline|presentation|seminar)\b/, lines: {
-        good: ["Something academic went your way. Enjoy it.", "All that effort shows up in days like this."],
-        okay: ["Study pressure was in the mix. One thing at a time.", "Deadlines and tests take up room. Leave some for rest."],
-        hard: ["Exams and deadlines can feel huge at night. Sleep is part of preparing.", "One test or task doesn't sum you up."] } },
+        good: ["It went your way! My smart girl.", "All that effort, showing off now."],
+        okay: ["Study pressure, hm? One thing at a time.", "Deadlines are loud. Keep some room for sleep."],
+        hard: ["Exams feel giant at night. Sleep is preparation too.", "One test doesn't sum you up. Not to me."] } },
     { id: "fight", match: /\b(fight|fought|argument|argued|angry|shouted|scolded|misunderstanding)\b/, lines: {
-        okay: ["A disagreement can linger. It doesn't need an answer tonight."],
-        hard: ["Arguments hurt. Give yourself time before deciding anything.", "It makes sense to feel stirred up after harsh words."] } },
+        okay: ["A little quarrel can linger. No reply needed tonight."],
+        hard: ["Arguments hurt. Give it time before deciding anything.", "Harsh words stay loud. Come here, love."] } },
     { id: "miss", match: /\b(miss|missing|missed (him|her|them|home|amma|achan|umma|uppa))\b/, lines: {
-        okay: ["Missing someone is a way of holding them close."],
-        hard: ["Missing people can ache. Is there someone you could message?", "It's hard to be far from the people you love."] } },
+        okay: ["Missing someone is holding them close."],
+        hard: ["If it's me you miss, call. I miss you too.", "Being far from your people aches. Message one of us."] } },
     { id: "sick", match: /\b(sick|fever|headache|cold|cough|pain|cramps|unwell|vomit\w*)\b/, lines: {
-        okay: ["Not quite yourself today. Take it easy."],
-        hard: ["Feeling unwell is miserable. Rest, and get checked if it worsens or stays."] } },
+        okay: ["Not quite yourself? Take it easy, love."],
+        hard: ["Poor thing. Rest, and get checked if it stays or worsens."] } },
     { id: "tired", match: /\b(tired|exhausted|sleepy|drained|no sleep)\b/, lines: {
-        good: ["Tired and still a good day. Sleep well on it."],
-        okay: ["A tiring one. Let it be enough."],
-        hard: ["You sound worn out. This entry can end here.", "Tired makes everything louder. Rest first."] } },
+        good: ["Tired and still happy. Sleep well, cutie."],
+        okay: ["A tiring one. Enough now."],
+        hard: ["You sound worn out. Stop here, love.", "Tired makes everything louder. Sleep first."] } },
 ]
 
-const GENERAL = L("Saved. A good one to come back to.|That's a day worth keeping.|Glad this one's written down.|A little brightness, kept.|You noticed something good.",
-    "Saved, just as it was.|Okay days belong here too.|Not every day needs a headline.|You checked in. That's enough.|A quiet page for a quiet day.",
-    "You don't have to feel grateful tonight.|Saved. Nothing more is needed from you.|Hard days belong here too.|I've kept your page. Rest now.|However today felt, you can put it down for a while.")
+const GENERAL = L("Saved. A good one to come back to.|A day worth keeping, love.|Glad you wrote this one.|A little brightness, ours to keep.|You noticed something good. So sweet.",
+        "Saved, just as it was.|Okay days belong here too.|No headline needed.|You checked in. That's enough.|A quiet page for a quiet day.",
+        "No need to feel grateful tonight.|Nothing more needed from you, love.|Hard days belong here too.|Your page is kept. Rest now.|Put it down for a while, my girl.")
 
-const TIRED = ["Your lamp is lit. Rest now.", "Showing up tired still counts.", "That's all for today. Sleep gently.", "No words needed. Goodnight."]
+const TIRED = ["Your lamp is lit. Rest now, love.", "You showed up tired. Proud of you.", "That's all for today. Sleep gently.", "No words needed. Goodnight, my girl."]
 
 // Fold in the larger library. An empty string means no lines for that tone.
 const TONES = ["good", "okay", "hard"] as const
@@ -121,7 +121,7 @@ for (const m of MORE_SITUATIONS) {
 }
 
 // Fixed support message. Never rotated, never mixed with cheerful lines.
-export const SUPPORT = "It sounds like things may be very painful right now, and you deserve real support. Please reach someone you trust now. You can call Tele-MANAS on 14416, free, day or night. If you are in immediate danger, call 112."
+export const SUPPORT = "Stay with me a second, love. It sounds like things are very painful right now, and I don't want you alone with it. Please call me, or someone you trust, now. Tele-MANAS is free on 14416, day or night. If you are in immediate danger, call 112."
 
 // A safety net only: it will miss things and sometimes fire when it need not.
 const RISK = /\b(suicid\w*|kill (myself|me)|end (my|this) life|want(ed)? to die|wanna die|don'?t want to (live|be here|wake up)|better off dead|hurt(ing)? myself|self[- ]?harm\w*|cut(ting)? myself|no reason to live|can'?t go on|marikk?ann?am|chaav\w*nam|saaganum|sethuralam)\b/
@@ -142,7 +142,7 @@ export function reply(day: Day, used: string[] = [], random = Math.random): Repl
     // Good mood but troubled words: we can't tell what she means, so stay neutral.
     const mixed = tone === "good" && NEGATIVE.test(text)
     if (day.tired) add("tired", TIRED)
-    else if (mixed) pool.push({ id: "mixed.0", text: "Saved. There seems to be more than one feeling in today, and that's fine." })
+    else if (mixed) pool.push({ id: "mixed.0", text: "More than one feeling today, hm? That's okay, love." })
     else {
         // Most specific first: what she typed, then what she tapped, then the mood alone.
         for (const s of SITUATIONS) if (s.match.test(text)) add(s.id, s.lines[tone])
@@ -172,7 +172,7 @@ export function allLines(): [string, string[]][] {
         ...Object.entries(WHAT).flatMap(([k, v]) => by(`Topic: ${k}`, v)),
         ...by("When nothing else fits", GENERAL),
         ["Tired night", TIRED],
-        ["Good mood but troubled words", ["Saved. There seems to be more than one feeling in today, and that's fine."]],
+        ["Good mood but troubled words", ["More than one feeling today, hm? That's okay, love."]],
         ["Words suggesting danger (fixed)", [SUPPORT]],
     ]
 }

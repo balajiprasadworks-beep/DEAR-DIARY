@@ -81,7 +81,7 @@ export function App() {
                 <main className={picture ? "has-wall" : undefined}>
                     {due && tab !== "Settings" && (
                         <button className="reminder" onClick={() => setTab("Settings")}>
-                            Your journal has days worth keeping. Back it up.
+                            Your days are precious, love. Back them up.
                         </button>
                     )}
                     <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>

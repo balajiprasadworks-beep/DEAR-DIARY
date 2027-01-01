@@ -119,10 +119,10 @@ const list = (words: string[]) =>
     words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`
 
 export function prompt(who: string[], what: string[]): string {
-    if (who.length === 1 && who[0] === "Myself") return "What did you do for yourself?"
-    if (who.length) return `What happened with ${list(who)}?`
-    if (what.length) return `Tell me about the ${list(what.map((w) => w.toLowerCase()))}.`
-    return "What was one good thing?"
+    if (who.length === 1 && who[0] === "Myself") return "What did you do for yourself, love?"
+    if (who.length) return `What happened with ${list(who)}? Tell me.`
+    if (what.length) return `Tell me about the ${list(what.map((w) => w.toLowerCase()))}, pretty.`
+    return "What was one good thing, love?"
 }
 
 const isEntry = (key: string, e: any): e is Entry =>

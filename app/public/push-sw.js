@@ -2,7 +2,7 @@ self.addEventListener("push", (event) => {
     const data = event.data?.json() ?? {}
     event.waitUntil(
         self.registration.showNotification("Dear Diary", {
-            body: data.title ?? "Something is waiting for you",
+            body: data.title ?? "Something sweet is waiting for you",
             icon: "/icon-192.png",
             data: { url: data.url ?? "/" },
         })

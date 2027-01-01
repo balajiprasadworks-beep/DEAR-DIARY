@@ -39,8 +39,8 @@ export function Night({ date, onVoice, notes, happy, light, back, done }: Props)
     return (
         <motion.div className="night" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}>
             <div className="stars" aria-hidden="true">{Array.from({ length: 40 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, animationDelay: `${-(i % 9)}s` }} />)}</div>
-            <h1>{lit ? "Rest well." : "Rest now."}</h1>
-            {!lit && <p role="status">{failed ? "Your phone could not save this. Free some space, then try again." : "Hold the lamp for three seconds."}</p>}
+            <h1>{lit ? "Sleep well, love." : "Come, rest."}</h1>
+            {!lit && <p role="status">{failed ? "Your phone couldn't save this, love. Free some space and try again." : "Hold the lamp for three seconds, slowly."}</p>}
             {line && <Bubble text={line} />}
             <button
                 type="button" className={`lamp${holding ? " holding" : ""}${lit ? " lit" : ""}`} aria-label="Light the lamp and save today"
@@ -50,12 +50,12 @@ export function Night({ date, onVoice, notes, happy, light, back, done }: Props)
             >🪔</button>
             {!lit && (
                 <>
-                    <p className="small">Was there one small thing that helped? Only if you like.</p>
+                    <p className="small">Did one small thing help? Only if you like.</p>
                     <div className="chips">
                         {HELPED.map((h) => <button type="button" key={h} className="chip" aria-pressed={helped === h} onClick={() => setHelped(helped === h ? undefined : h)}>{h}</button>)}
                     </div>
                     <VoiceNote date={date} onChange={onVoice} />
-                    <button type="button" className="quiet" onClick={back}>Go back</button>
+                    <button type="button" className="quiet" onClick={back}>Not yet, go back</button>
                 </>
             )}
             {lit && (
@@ -66,10 +66,10 @@ export function Night({ date, onVoice, notes, happy, light, back, done }: Props)
                             <p>{letter.body}</p>
                         </motion.div>
                     )}
-                    {happy && !showMemory && <button type="button" className="quiet" onClick={() => setShowMemory(true)}>Show me a happy day</button>}
+                    {happy && !showMemory && <button type="button" className="quiet" onClick={() => setShowMemory(true)}>Remind me of a happy day</button>}
                     {happy && showMemory && <div className="letter"><p>{happy.text}</p></div>}
-                    <TellHim kind="hug" label="🤗 Send him a hug request" text="I could use a hug." />
-                    <button type="button" className="keep" onClick={done}>Goodnight</button>
+                    <TellHim kind="hug" label="🤗 I want a hug" text="I could use a hug." />
+                    <button type="button" className="keep" onClick={done}>Goodnight, love you</button>
                 </>
             )}
         </motion.div>

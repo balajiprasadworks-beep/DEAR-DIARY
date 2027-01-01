@@ -27,14 +27,14 @@ export function Celebrate({ line, close, offerBackup }: { line: string; close: (
         <motion.div className="celebrate" role="dialog" aria-modal="true" aria-label="Entry kept" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="rays" />
             <div className="breathe"><Bloom size={230} delay={0.1} /></div>
-            <motion.h2 initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.7, type: "spring", bounce: 0.5 }}>Kept.</motion.h2>
+            <motion.h2 initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.7, type: "spring", bounce: 0.5 }}>Kept, love.</motion.h2>
             <Bubble text={line} />
-            <motion.button autoFocus className="keep" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}>Lovely</motion.button>
+            <motion.button autoFocus className="keep" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}>Love you</motion.button>
             {offerBackup && (
                 <motion.div className="backup-offer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}>
                     {saved ? <span role="status">Backup made.</span> : (
                         <>
-                            <span>{saved === false ? "Backup was not saved." : "Keep a spare copy of your journal?"}</span>
+                            <span>{saved === false ? "Backup was not saved." : "Keep a spare copy, just in case, love?"}</span>
                             <button className="chip" onClick={async () => setSaved(await offerBackup())}>Back up now</button>
                         </>
                     )}

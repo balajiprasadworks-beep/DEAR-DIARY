@@ -41,11 +41,11 @@ describe("chips", () => {
 
 describe("writing line", () => {
     it("follows her picks", () => {
-        expect(j.prompt(["Amma"], [])).toBe("What happened with Amma?")
-        expect(j.prompt(["Myself"], [])).toBe("What did you do for yourself?")
-        expect(j.prompt(["Amma", "Achan"], [])).toBe("What happened with Amma and Achan?")
-        expect(j.prompt([], ["Rain"])).toBe("Tell me about the rain.")
-        expect(j.prompt([], [])).toBe("What was one good thing?")
+        expect(j.prompt(["Amma"], [])).toBe("What happened with Amma? Tell me.")
+        expect(j.prompt(["Myself"], [])).toBe("What did you do for yourself, love?")
+        expect(j.prompt(["Amma", "Achan"], [])).toBe("What happened with Amma and Achan? Tell me.")
+        expect(j.prompt([], ["Rain"])).toBe("Tell me about the rain, pretty.")
+        expect(j.prompt([], [])).toBe("What was one good thing, love?")
     })
 })
 

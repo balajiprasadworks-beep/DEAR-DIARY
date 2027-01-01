@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
                     // A tired-night letter waits unannounced.
                     if (note.letter) return reply({ alerted: false })
                     const device: any = await check(db.from("device").select("*").maybeSingle())
-                    const alerted = await push(device, settings.vapid, device?.previews ? text.slice(0, 180) : "A note is waiting for you", "/?tab=Memories")
+                    const alerted = await push(device, settings.vapid, device?.previews ? text.slice(0, 180) : "I left you a little note, love", "/?tab=Memories")
                     await check(db.from("notes").update({ alerted }).eq("id", note.id))
                     return reply({ alerted })
                 }
@@ -185,7 +185,7 @@ Deno.serve(async (req) => {
                 for (const kind of sent) {
                     // Mark first: a repeated run must not send twice.
                     await check(db.from("device").update({ [`last_${kind}`]: now.date }).eq("token_hash", device.token_hash))
-                    await push(device, settings.vapid, kind === "nudge" ? "One good thing today?" : "A memory is waiting", kind === "nudge" ? "/" : "/?tab=Memories")
+                    await push(device, settings.vapid, kind === "nudge" ? "Tell me one good thing, love?" : "A happy memory wants you", kind === "nudge" ? "/" : "/?tab=Memories")
                 }
                 return reply({ sent })
             }

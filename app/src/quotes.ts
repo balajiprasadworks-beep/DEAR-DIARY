@@ -1,365 +1,365 @@
-// 360 original one-liners. They cheer; they never scold a missed day.
+// 360 one-liners in his voice. They cheer; they never scold a missed day.
 export const QUOTES = `
-Small joys count double.
-You made today a little brighter.
-Bloom at your own pace.
-Your smile is good news.
-Softness is a strength too.
-Today has something sweet in it.
-You are allowed to feel proud.
-Little steps still arrive.
-Rest is part of the work.
-You grow even on quiet days.
-Good things like your company.
-Breathe. You're doing fine.
-Your kindness leaves footprints.
-Let the small win be big.
-Hope looks lovely on you.
-You are someone's favourite thought.
-A calm mind finds flowers.
-Keep the warm bits close.
-Your heart knows how to shine.
-Today is not asking for perfect.
-You carry your own sunshine.
-Gentle days are golden too.
-Be as sweet to yourself as you are to others.
-Something good is on its way.
-You've already come so far.
-Joy hides in ordinary places.
-Your laugh is a tiny festival.
-One deep breath, fresh start.
-You are more than enough today.
-Happiness likes being noticed.
-Let your light be lazy and lovely.
-Brave can be very quiet.
-Your effort is not invisible.
-Chin up, petal.
-The sky saves colours for you.
-You make ordinary feel special.
-Warm chai, warm heart.
-Rain is just the sky being generous.
-Trust your slow roots.
-You deserve the good slice.
-Kind words bounce back.
-A little wonder goes far.
-You are a work of heart.
-Progress loves patience.
-Your presence is a present.
-Sunshine is catching. Spread it.
-Today's tiny is tomorrow's treasure.
-Let yourself be delighted.
-You're doing better than you think.
-Peace suits you.
-Find one nice thing. Keep it.
-Your dreams are stretching awake.
-Some days whisper their magic.
-You are loved in quiet ways.
-Courage grows with use.
-A happy heart travels light.
-Celebrate the small stuff loudly.
-You can begin again at any hour.
-Your story has lovely pages ahead.
-Be the soft place today.
-Good memories are made in socks.
-You bring the sparkle.
-Easy does it, superstar.
-There is room for joy here.
-Even the moon takes its time.
-Your best is a moving, lovely thing.
-Let worries wait outside.
-You are your own good company.
-Sweet things take a while to ripen.
-One good moment can colour a day.
-You're a quiet kind of wonderful.
-Keep going, gently.
-The world is softer with you in it.
-Gratitude turns enough into plenty.
-Look up. The clouds are showing off.
-You've got a garden inside.
-Every flower was once a maybe.
-Your calm is a superpower.
-Happy is allowed to be simple.
-Give yourself the benefit of the doubt.
-A smile is a short holiday.
-You are stitched with good things.
-Wins come in all sizes.
-Your heart is doing a great job.
-Let today surprise you kindly.
-Light finds the open window.
-You are worth the extra care.
-Tiny joys, huge hearts.
-Bad moments pass. You stay.
-Your warmth is remembered.
-Dance a little. Nobody is grading.
-Good days can start late.
-You're the plot twist someone needed.
-Slow mornings, soft hearts.
-Your goodness is showing.
-Hold on to what made you grin.
-You make hard things look possible.
-There's honey in this day somewhere.
-Be proud of the showing up.
-You are blooming, even if slowly.
-A thankful heart hears more music.
-Fresh air, fresh chances.
-Your wishes have good taste.
-Let a good song carry you.
-You are the calm after your own storm.
-Joy is not silly. It's fuel.
-Treat yourself like a dear friend.
-The best things are often free.
-You've survived every tricky day so far.
-Your spark is still there.
-Laughter is the best kind of noise.
-Soft heart, strong spine.
-Today deserves a second look.
-You are a good thing that happened.
-Let your shoulders drop.
-Sunsets prove endings can be pretty.
-You add flavour to the day.
-Your patience will pay you back.
-Notice the nice. It notices you.
-You can be unfinished and amazing.
-Happiness is homemade.
-A kind thought is never wasted.
-You're allowed to take up sunshine.
-Quiet pride is still pride.
-Your roots are deeper than you know.
-Let good news in.
-You have a lovely way of trying.
-Every page can hold a little light.
-Sweetness is all around, have some.
-You are somebody's safe place.
-Chase the butterflies, not the worries.
-Your gentle is powerful.
-Moments like petals: keep a few.
-You light up without trying.
-Today, choose the comfy joy.
-Good hearts glow from inside.
-You're closer than you were.
-A nap is a tiny kindness.
-Your curiosity is adorable.
-Let the rain wash the fuss away.
-You are a yes in a busy world.
-Happy thoughts travel in groups.
-Wear your joy out loud.
-Your care makes things grow.
-The day is young somewhere. So are you.
-Take the compliment, gorgeous.
-You've earned a little delight.
-Miracles like to look ordinary.
-Your mind is allowed to rest.
-Every kindness is a seed.
-You make Mondays nervous.
-Soft landings are coming.
-Be gentle; you're growing.
-Your joy is not too much.
-There is music in your day.
-You are a good story in progress.
-Smile at something for no reason.
-Your heart keeps lovely receipts.
-The little lamp still counts.
-You are brighter than your doubts.
-A good cry can water things.
-Sunflowers turn. So can days.
-You can be both tired and wonderful.
-Happiness knows your address.
-Keep your hopes well watered.
-You're the reason for someone's smile.
-Let today be kind to you.
-Your quiet effort is loud magic.
-Good things come with snacks.
-You wear resilience beautifully.
-One page, one bright thing.
-Your hugs probably fix things.
-Glow now, explain later.
-You are a fresh batch of possibility.
-Little by little is a lot.
-Your soul likes sunshine breaks.
-Be amazed by a leaf today.
-You have permission to enjoy this.
-Nice things are looking for you.
-Your thank-you makes magic.
-Tough days make soft evenings sweeter.
-You are doing the lovely thing: living.
-Save room for dessert and joy.
-Your voice deserves to be heard.
-Hearts like yours make homes.
-A new day is a clean ribbon.
-You're pure festival energy.
-Let calm find you first.
-You are rich in small wonders.
-Your kindness has excellent aim.
-Every sunrise is a little applause.
-Float a while. You've earned it.
-You're a keeper.
-Soft wins are still wins.
-Your heart has good instincts.
-Carry a pocketful of yes.
-The good stuff is often right here.
-You turn days into memories.
-Be your own cheering crowd.
-Lucky is how it feels to notice.
-You are a warm window at night.
-Your giggle deserves more airtime.
-Grow wild and happy.
-Today's weather: a chance of joy.
-You handle things with grace.
-A little sweetness changes the recipe.
-Your dreams approve of this nap.
-Keep one memory like a jewel.
-You're somebody's good old days.
-Let your heart wander somewhere nice.
-You are made of second winds.
-Kindness is your best accessory.
-There's no rush to be radiant.
-Your light doesn't need a stage.
-Enjoy the crunchy bits of life.
-You've got this, and snacks help.
-Peaceful is a lovely ambition.
-Your smile started somewhere good.
-The heart remembers the warm ones.
-You're a breath of jasmine.
-Joy first, dishes later.
-You are quietly unstoppable.
-A good friend lives in you.
-Count the laughs, not the slips.
-Your hope is wonderfully stubborn.
-Sit with the pretty moment.
-You belong in your own life.
-Even small lamps beat the dark.
-Your gentleness is a gift.
-Happiness fits you like old denim.
-Let wonder interrupt you.
-You make room for others. Take some.
-Everyday magic is still magic.
-You are sunshine with a lunch break.
-Your courage is showing, nicely.
-A happy pause is time well spent.
-You are the good kind of rare.
-Sip slowly. Life tastes better.
-Your next laugh is warming up.
-Flowers don't hurry, and look at them.
-You've got a heart like a porch light.
-Small hope, big difference.
-You're learning, and that's lovely.
-Today, be easy to please.
-Your care is felt.
-The stars don't mind that you're tired.
-You can hold joy and worry both.
-Be pleased with one thing.
-Your presence softens the room.
-Good moods love open curtains.
-You are worth celebrating on a Tuesday.
-A sweet memory never goes stale.
-Your inner child says well done.
-Lightness is allowed.
-You're the cosy in the chaos.
-Keep choosing the kind thought.
-You've planted good things today.
-Beauty noticed is beauty doubled.
-Your heart is a fine place to live.
-Tomorrow can wait its turn.
-You are delightfully you.
-Sunbeams suit your face.
-Your little rituals are lovely.
-A grateful sigh counts too.
-You make kindness look easy.
-Happy accidents love you.
-Rest your busy, beautiful head.
-You're a garden, not a race.
-Your warmth could melt a Monday.
-Find the pink in the sky.
-You are growing new petals.
-One kind act, endless echoes.
-Your joy has excellent manners.
-Every day hides a tiny present.
-You're allowed a victory wiggle.
-The sweetest things stay small.
-Your spirit bounces back.
-Love lives in the little errands.
-You are a soft kind of brilliant.
-Let the good moment linger.
-Your world has more friends than you think.
-Shine is a habit you already have.
-You're doing a lovely job of being.
-A bright heart makes bright days.
-Your feelings are welcome here.
-Today can end sweetly.
-You collect good moments well.
-Peace is growing in you.
-Your kindness is high quality.
-Somewhere a bird is rooting for you.
-You are the warm part of the story.
-Give joy a chair and let it stay.
-Your calm tomorrow starts now.
-Delight is a fine thing to pack.
-You're brimming with good.
-Your path has flowers on it.
-Nothing small about a glad heart.
-You are sweeter than payasam.
-Let thankfulness tuck you in.
-Your efforts are adding up nicely.
-Happiness is peeking round the corner.
-You're a little bit magic.
-Take the scenic route to joy.
-Your heart deserves a holiday.
-Good things grow where you look.
-You are cherished, full stop.
-A smile costs nothing and glows.
-Your day has a silver thread.
-Be tender with your own edges.
-You're the calm sea kind of strong.
-Keep the joy, lose the fuss.
-Your best memories aren't finished.
-Even today has a soft corner.
-You are a melody worth humming.
-Let your hopes wear bright colours.
-Your goodness travels far.
-A little gratitude, a lot of glow.
-You're a celebration waiting to happen.
-Sweet dreams have good directions.
-Your light made it through again.
-Happy looks good from here.
-You are today's lovely detail.
-Your heart is still wonderfully new.
-Wrap the day in something warm.
-You're rich in people and moments.
-The good in you is not shy.
-Let tonight be gentle.
-You kept going. That's beautiful.
-Your life has lovely textures.
-A thankful day ends softly.
-You are a joy to grow into.
-Save this feeling for later.
-Your brightness is home-grown.
-More good is brewing.
-You, exactly you, are wonderful.
-Here's to your next happy thing.
-Your heart can rest now.
-Carry today's sweetness forward.
-You're a lovely kind of busy.
-Let joy sneak up on you.
-Your good heart is on time.
-Soak up the nice bits.
-A fresh page likes you already.
-You're the spice and the sweetness.
-Let the breeze do the thinking.
-Your wins look good framed.
-Cosy up to a happy thought.
-You are handmade with wonder.
-Good news: you're still you.
-Every laugh leaves a light on.
-Your today matters.
-Twirl the worry into a wish.
-You're a little lamp of hope.
-Happiness loves a second helping.
-Your tender side is terrific.
-Let this be your soft moment.
-You've got glow to spare.
-Warm thoughts, cool head.
-A sweet word to yourself helps.
-You are lovely company for a dream.
+Hi pretty. Yes, you.
+I like you. A lot. Just saying.
+My favourite girl opened her diary.
+Smile once, for me.
+Had water? Asking as your boyfriend.
+You're on my mind, probably right now.
+I'd choose you on any day.
+Go on, be brilliant. I'll brag later.
+You look cute. I just know.
+Missing your face a little.
+Eat something nice today, okay?
+I'm so lucky it's you.
+Your laugh is my favourite song.
+Be gentle with my girl today.
+One forehead kiss, delivered.
+You're doing so well, love.
+I'd hold your hand right about now.
+Proud of you, for no big reason.
+You're my good news.
+Even your grumpy face is lovely.
+Take it slow. I'm not going anywhere.
+Who's the cutest? Don't make me say it.
+Sit straight, sweetheart. Then smile.
+You make my ordinary days special.
+I love how you love people.
+You're the best part of my plans.
+A hug is pending. Collect when we meet.
+Your eyes should be illegal.
+Rest is allowed, my busy girl.
+I believe in you more than you do.
+You're not too much. You're just right.
+I still get butterflies, you know.
+Tell me something good later.
+My heart picked well.
+You deserve the last bite. Even mine.
+Breathe in. Now out. Good girl.
+You're my calm place.
+I like the way your mind works.
+Today's order: one smile, extra sweet.
+You're worth every bit of effort.
+Looking at the sky? Share it with me.
+I'd pick you in a crowd of thousands.
+My love for you has no off days.
+Don't skip lunch, pretty.
+You make me want to do better.
+Soft girl, strong girl, my girl.
+Somebody thinks you're amazing. Me.
+I hope something makes you giggle.
+Your happiness is on my wish list.
+You've come far. I've noticed.
+Come here. That's all. Just come here.
+I love your little habits.
+If you're nervous, borrow my faith in you.
+You're my favourite notification.
+Wear that smile. It's your best outfit.
+I like us very much.
+Take a break, superstar.
+You're allowed to have a slow day.
+I'd walk the long way with you.
+Your voice fixes things.
+No one does you like you.
+I'm your biggest fan. No competition.
+A kiss on the nose, just because.
+You're the sweet in my chai.
+Feeling low? My shoulder's reserved for you.
+I think you're beautiful. Every version.
+My girl can handle this.
+You're home to me.
+Smiling? No? Fix that, I'll wait.
+I love you on Mondays too.
+You light up my phone and my life.
+Be proud. I am.
+Your kindness gets me every time.
+I'd share my fries. That's serious.
+Small you, big heart.
+I hope today is kind to my love.
+You're the reason I check the time.
+One day, same breakfast table. Can't wait.
+You're precious. Handle with care.
+Don't argue. You're wonderful.
+My day's better with you in it.
+Your dreams matter to me.
+I saved you a hug.
+You're doing enough, kannu.
+Stop doubting my girl. Rude.
+I like your stubborn side too.
+Every version of you gets my love.
+Fix your hair. Kidding, it's perfect.
+You, me, and a long walk. Soon.
+I'm soft only for you.
+Go drink water. Doctor's orders.
+You're my sunshine with attitude.
+Your presence is my favourite thing.
+I still can't believe you're mine.
+Have a lovely one, gorgeous.
+I'd listen to you ramble for hours.
+Your happy dance, please.
+You are loved. Very. Loudly.
+I fall a bit more, quietly.
+My brave one.
+Take care of the girl I love.
+I want all your silly stories.
+You're cute when you concentrate.
+Whatever it is, we'll figure it out.
+I like you even when you steal my food.
+You're the nicest thing in my life.
+Sweet dreams come after sweet days.
+I'm rooting for you, always.
+Your smile owes me nothing. Give it anyway.
+Lucky diary, it gets to hear you.
+I hope your chai is perfect.
+You're my peace and my mischief.
+A little reminder: I adore you.
+Your heart is my favourite place.
+Chin up, princess.
+I love how you say my name.
+You're stronger than your worries.
+I'd do silly things to see you laugh.
+Be kind to yourself, or I'll sulk.
+You're the only one I want to annoy.
+I miss you in a very dramatic way.
+You deserve gentle mornings.
+My answer is you. Every time.
+You're glowing. I can tell.
+I love your questions, even the 20th one.
+Keep going, love. You're nearly there.
+I'm yours. Fully booked.
+You're too cute for this world.
+Your hugs are the best medicine I know.
+Let me be proud of you out loud.
+You matter so much to me.
+Good things suit you.
+I'd like to keep you, please.
+You're my favourite hello.
+I hate saying bye to you.
+You're a whole blessing.
+Do one thing just for you today.
+I like your messy bun. And you.
+Your patience with me deserves an award.
+I'm still smiling about you.
+My heart says hi.
+You're the prettiest thought I had.
+Stay you. I'm obsessed.
+We're a good team, no?
+You turn my bad moods around.
+I'd wait for you, happily.
+A cuddle coupon, never expires.
+Don't be shy, be amazing.
+You're my kind of perfect.
+I love the way you care.
+Even your silence is nice company.
+You're the girl of my plans.
+Have you smiled today? Check.
+Your effort is so attractive.
+I'd carry your bag and your worries.
+You're softer than you show. I know.
+I'm here for the long story.
+You're enough, love. Fully.
+I wish you a day as sweet as you.
+Miss Beautiful, carry on.
+I like being your person.
+You make love feel easy.
+Gently now, my favourite human.
+Your joy is my business.
+Come annoy me soon.
+You're unfairly adorable.
+I'd bring you flowers for no reason.
+Big forehead kiss. Yes, big.
+You've got this, and you've got me.
+I love your brave little heart.
+Sleep well tonight, I insist.
+You're the best decision I made.
+I hope you feel pretty today.
+You are pretty, by the way.
+My favourite view is you laughing.
+No sad face without telling me.
+Your smallest news is big to me.
+I'd like one evening of your nonsense.
+You're my lucky charm.
+I admire you, quietly and often.
+You feel like a good song.
+Keep your head up, crown's slipping.
+Love you. Not up for discussion.
+You make me a softer man.
+Today, treat yourself like I would.
+You're the sweetest trouble.
+I'd marry that smile.
+Your happiness first, then everything.
+I still like you after all your drama.
+You're my comfort person.
+Take my strength if yours is low.
+You did well yesterday. Again today.
+I love growing up beside you.
+You're art, honestly.
+Don't overthink it. Underthink with me.
+I'm keeping you in my prayers.
+You're a gift I didn't see coming.
+Say yes to dessert.
+I like your name. I like you more.
+My cutie has work to do.
+You're the calm after my long duty.
+Even tired, I'd pick your voice.
+I hope someone was sweet to you.
+If not, here: you're lovely.
+I'm proud of the woman you're becoming.
+Your curiosity is so cute.
+You make me talk too much.
+Hold on, good things are coming for us.
+I love your sleepy voice.
+You deserve slow, sweet love.
+Hi. I like your face.
+I'd trade a nap for you. Big deal.
+You're worth the wait, every time.
+Your goodness shows, love.
+Laugh at something silly. Maybe me.
+I'm on your side. Always your side.
+You're a little star, you know.
+Keep that fire, my firecracker.
+I love how you remember little things.
+One more smile, for the road.
+You're my everyday favourite.
+I want to hear how it went.
+You're blooming and I love watching.
+Stay warm, stay fed, stay mine.
+My girl deserves nice things.
+You can rest. The world can wait.
+I'd fight your bad day if I could.
+You're the best hug I know.
+I think about our someday a lot.
+You're magic with extra sass.
+Your heart is safe with me.
+I love you more than yesterday.
+Being yours is my favourite job.
+Doctor says: more smiling.
+Doctor also says: less overthinking.
+Prescription: one hug, as often as needed.
+You're good for my heart. Clinically.
+My pulse does things when you text.
+Checked my heart. Still yours.
+No cure for how much I like you.
+You're my daily dose.
+Side effect of you: silly grinning.
+Diagnosis: you're adorable.
+I'd like to be your good part today.
+You make the future look cosy.
+I love your little crinkle when you smile.
+You're not behind. You're on your way.
+Nobody's sweeter, I checked.
+I'm lucky you put up with me.
+Your trust means everything.
+Talk, sulk, laugh. I want all of it.
+You're the moon to my night duty.
+I hope the sky is pink for you.
+Go be lovely. Oh wait, done.
+You're my soft spot.
+I keep you close to my heart.
+I adore the way you try.
+Even your typos are cute.
+You're the one I'd call first.
+Saving my best stories for you.
+I like how you make things pretty.
+You're my sweet little universe.
+Please keep being kind, it's so you.
+I love your loud laugh most.
+You're never a bother to me.
+I'd like a lifetime of your good mornings.
+And your grumpy ones too.
+You're a dream with opinions.
+Win or lose, you're my champion.
+I respect you as much as I adore you.
+Your feelings are safe with us.
+You're the prettiest part of this app.
+I made this for you. Use it well.
+Every page of you is worth reading.
+You deserve to be celebrated.
+I love your mind. The face is a bonus.
+You're growing so beautifully.
+Come back to me in one piece, always.
+I'm sending you a very long hug.
+You're my happy place with legs.
+Let me spoil you soon.
+Your shy smile wins every time.
+I fancy you terribly.
+You're stuck with me. Sorry. Not sorry.
+I'd pick matching mugs with you.
+Your warmth stays with me all day.
+You're the part I never want to skip.
+My forever type: you.
+I love how you fight for your people.
+You're allowed to need me.
+I need you too, you know.
+You're my sweetest yes.
+Keep shining, quietly or loudly.
+I hope your feet don't hurt.
+Put your feet up, queen.
+Thought of you since morning, most likely.
+Still here. No plans to leave.
+I love you. Okay, carry on.
+You make being serious very hard.
+Your little victories are mine too.
+I'd clap for you in public.
+You're far prettier than this screen.
+I like your honesty, even when it stings.
+You're my favourite argument to lose.
+Okay fine, you're right. You're cute.
+I want to make you laugh at 80.
+Your future includes a lot of my hugs.
+You're the peace I didn't know I needed.
+Glad you exist. Truly.
+Today's a good day to love you.
+So was yesterday.
+Tomorrow too, already booked.
+You and your big dreams. I'm in.
+I'd learn anything to talk to your heart.
+Njan ninne snehikkunnu. Practised that.
+Sundari, have a lovely day.
+Chakkare, take care of yourself.
+My ponnu, go easy today.
+Adipoli girl, that's you.
+Santhosham aayi irikku, my love.
+Saaramilla, whatever went wrong.
+Nee enikku valare special aanu.
+Chiri, please. That's your smile homework.
+Bhakshanam kazhicho? Asking with love.
+Urakkam venam, sweetheart.
+Kollam, you're looking good today.
+Your Malayalam makes me melt.
+Teach me one more word of yours.
+I'd learn your whole language for you.
+You and I, slowly, surely.
+I pray we get our forever.
+Patience, love. Good things for us.
+I'm not giving up on us.
+You're worth every difficult talk.
+I want your family to love me too.
+Hand on heart, it's only you.
+You're my reason to hurry home.
+Home will be wherever you laugh.
+I'm counting days to see you.
+Until then, here's a virtual squeeze.
+Close your eyes. Feel hugged? Good.
+You're my last thought and my first.
+I love you, silly.
+You make my heart very loud.
+One more hug for your pocket.
+I like you in every colour.
+You, always you.
+My sweet girl, shine on.
+I saved my best smile for you.
+Love you to the chai stall and back.
+You are my nicest habit.
+Stay happy, that is all I ask.
+Still mine? Good. Same here.
+I adore you, ordinary days and all.
+You're the good part.
+Hugs first, everything else later.
+Your boy says hello.
+I'm thinking soft things about you.
+You make waiting worth it.
+Carry my love with you today.
 `.trim().split("\n")
 
 /** The nth quote, in an order that shows all of them once before any repeats. */

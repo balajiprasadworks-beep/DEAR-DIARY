@@ -35,7 +35,7 @@ export function Memories({ journal, open, notes }: { journal: Journal; open: (da
     const shownNotes = visibleNotes(notes)
     const letters = shownNotes.length > 0 && (
         <>
-            <h2>Notes for you</h2>
+            <h2>Notes from me</h2>
             <ul className="cards">
                 {shownNotes.map((n) => (
                     <li key={n.id} className="card note">
@@ -51,7 +51,7 @@ export function Memories({ journal, open, notes }: { journal: Journal; open: (da
         return (
             <section>
                 <h1>Memories</h1>
-                <div className="empty panel"><Bloom size={150} /><p>Your kept days will come back to you here. Start with today.</p></div>
+                <div className="empty panel"><Bloom size={150} /><p>Your happy days will come back to you here. Start with today, love.</p></div>
                 {letters}
             </section>
         )

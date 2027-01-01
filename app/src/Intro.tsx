@@ -30,7 +30,7 @@ export function Intro({ done }: { done: () => void }) {
             ))}
             <div className="intro-words">
                 <motion.h1 {...rise(1.2)}>Dear Diary</motion.h1>
-                <motion.p {...rise(1.45)}>One good thing a day, kept just for you.</motion.p>
+                <motion.p {...rise(1.45)}>One good thing a day, my girl. Made for you.</motion.p>
                 <motion.button className="keep" {...rise(1.7)} whileTap={{ scale: 0.96 }} onClick={done}>Open my diary</motion.button>
             </div>
         </motion.div>

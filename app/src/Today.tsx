@@ -19,7 +19,7 @@ const ICON: Record<string, string> = {
 
 const greeting = () => {
     const h = new Date().getHours()
-    return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"
+    return h < 12 ? "Good morning, love" : h < 17 ? "Hi, pretty" : "Hey, my girl"
 }
 const usedIds = (): string[] => { try { return JSON.parse(localStorage.getItem(slot("replies")) ?? "[]") } catch { return [] } }
 
@@ -61,7 +61,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     const go = (by: number) => {
         const next = step + by
         if (next < 0 || next >= CARDS) return
-        if (by > 0 && !mood) return setStatus("Pick how your day felt first.")
+        if (by > 0 && !mood) return setStatus("Tell me how it felt first, love.")
         setStatus(""); setArranging(false); setAdding(false); setWord("")
         setStep([next, by])
     }
@@ -74,7 +74,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
 
     /** Saves the day and returns the reply for it. */
     const store = (entry: Entry, tired: boolean) => {
-        if (!save(saveEntry(journal, entry))) return setStatus("Your phone could not save this. Free some space, then try again.")
+        if (!save(saveEntry(journal, entry))) return setStatus("Your phone couldn't save this, love. Free some space and try again.")
         const r = reply({ mood: entry.mood, feeling: entry.feeling, who: entry.who, what: entry.what, text: `${entry.text} ${entry.why ?? ""}`, tired }, usedIds())
         if (r.support) setSupport(true)
         else try { localStorage.setItem(slot("replies"), JSON.stringify([r.id, ...usedIds()].slice(0, 60))) } catch { /* may repeat */ }
@@ -103,7 +103,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     }
     const saveFeeling = (m: Mood) => {
         const n = word.trim()
-        if (!n) return setStatus("Type the feeling first.")
+        if (!n) return setStatus("Type the feeling first, pretty.")
         const known = allFeelings(journal).find((f) => f.name.toLowerCase() === n.toLowerCase())
         save(addFeeling(journal, n, m, today))
         setFeeling(known?.name ?? n); setMood(known?.mood ?? m); setAdding(false); setWord("")
@@ -144,10 +144,10 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     const cards = [
         <>
             <p className="hello">{greeting()}{name && `, ${name}`}</p>
-            <h1>{date === today ? ask(0, "How was today?") : "How was that day?"}</h1>
+            <h1>{date === today ? ask(0, "How was my girl today?") : "How was that day, love?"}</h1>
             {date === today && before && !skipped && (
                 <p className="yesterday">
-                    <span>Anything to add about yesterday?</span>
+                    <span>Anything about yesterday you want to tell me?</span>
                     <button type="button" className="chip" onClick={() => { writePref("skipYesterday", today); setDate(before) }}>Yes</button>
                     <button type="button" className="quiet" onClick={() => { writePref("skipYesterday", today); setSkipped(true) }}>Skip</button>
                 </p>
@@ -156,7 +156,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
             <Floating
                 items={choices(journal, "feeling", today, feeling ? [feeling] : [])} picked={feeling ? [feeling] : []}
                 icon={(n) => allFeelings(journal).find((f) => f.name === n)?.icon ?? "✨"} pick={pickFeeling}
-                addLabel="add new feeling" add={() => setAdding(true)}
+                addLabel="add your own feeling" add={() => setAdding(true)}
                 arrange={(names) => save(arrange(journal, "feeling", names))} remove={(n) => save(hide(journal, "feeling", n, today))}
                 arranging={arranging} setArranging={setArranging}
             />
@@ -171,14 +171,14 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                     </div>
                 </div>
             )}
-            <button type="button" className="chip tired" onClick={() => setNight(true)}>🌙 I'm tired today</button>
+            <button type="button" className="chip tired" onClick={() => setNight(true)}>🌙 I'm tired, babe</button>
         </>,
         <>
-            <h1>{ask(1, "Who was in it?")}</h1>
+            <h1>{ask(1, "Who was in your day?")}</h1>
             {picker("who", who, setWho, "add new person")}
         </>,
         <>
-            <h1>{ask(2, "What was it about?")}</h1>
+            <h1>{ask(2, "What was it all about?")}</h1>
             {picker("what", what, setWhat, "add new topic")}
         </>,
         <>
@@ -187,8 +187,8 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                 <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} />
             </label>
             <label className="line">
-                <span>Why was it good?</span>
-                <textarea rows={2} placeholder="Only if you feel like it" value={why} onChange={(e) => setWhy(e.target.value)} />
+                <span>What made it good?</span>
+                <textarea rows={2} placeholder="Only if you feel like it, no pressure" value={why} onChange={(e) => setWhy(e.target.value)} />
             </label>
             <VoiceNote date={date} onChange={setVoice} />
         </>,
@@ -200,10 +200,10 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                 {text && <p className="words"><em>{text}</em></p>}
                 {voice && <p>🎙️ Voice note</p>}
             </div>
-            <button type="button" className="keep" onClick={keep}>Keep it 🎉</button>
+            <button type="button" className="keep" onClick={keep}>Keep it, love 🎉</button>
             {saved && (
                 <button type="button" className="quiet" onClick={() => {
-                    if (!window.confirm("Delete this day's entry?")) return
+                    if (!window.confirm("Delete this day, love? It won't come back.")) return
                     save(removeEntry(journal, date))
                     void dropVoice(date); setVoice(false)
                     setMood(undefined); setFeeling(undefined); setWho([]); setWhat([]); setText(""); setWhy(""); setStep([0, -1]); setStatus("Deleted.")

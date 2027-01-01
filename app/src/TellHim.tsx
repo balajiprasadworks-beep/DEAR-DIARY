@@ -22,13 +22,13 @@ export function TellHim({ kind, label, text }: { kind: "hug" | "danger"; label: 
     return (
         <div className="tell">
             {token && (state === "sent"
-                ? <p role="status">Sent to him. If it's urgent, call too.</p>
+                ? <p role="status">Sent to me. If it's urgent, call too.</p>
                 : <>
-                    {kind === "danger" && <p>Shall I let him know? Nothing you wrote is sent.</p>}
+                    {kind === "danger" && <p>Want me to know? Nothing you wrote is sent.</p>}
                     <button type="button" className="chip" disabled={state === "busy"} onClick={send}>{label}</button>
                 </>)}
-            {state === "failed" && <p role="status">The alert did not go. Text or call him instead.</p>}
-            {number && (!token || state === "failed") && <a className="chip" href={`sms:${number}?&body=${encodeURIComponent(text)}`}>Text him</a>}
+            {state === "failed" && <p role="status">It didn't reach me. Text or call me instead.</p>}
+            {number && (!token || state === "failed") && <a className="chip" href={`sms:${number}?&body=${encodeURIComponent(text)}`}>Text me</a>}
         </div>
     )
 }
