@@ -1,3 +1,4 @@
+import { TellHim } from "./TellHim"
 import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { Bubble } from "./Bubble"
@@ -64,6 +65,7 @@ export function Night({ notes, happy, light, back, done }: Props) {
                     )}
                     {happy && !showMemory && <button type="button" className="quiet" onClick={() => setShowMemory(true)}>Show me a happy day</button>}
                     {happy && showMemory && <div className="letter"><p>{happy.text}</p></div>}
+                    <TellHim kind="hug" label="🤗 Send him a hug request" text="I could use a hug." />
                     <button type="button" className="keep" onClick={done}>Goodnight</button>
                 </>
             )}

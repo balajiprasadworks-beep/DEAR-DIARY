@@ -1,4 +1,5 @@
 import { readPref } from "./prefs"
+import { TellHim } from "./TellHim"
 
 // Shown when replies.ts returns { support: true }. Closes only when she chooses to.
 
@@ -13,6 +14,7 @@ export function SupportPopup({ close }: { close: () => void }) {
                 <h2 id="support-title">{number ? "Your problem-solving machine is one call away." : "Please don't stay alone with this."}</h2>
                 <p>You don't have to be alone with this.</p>
                 {number && <a style={button} href={`tel:${number.replace(/[^+\d]/g, "")}`}>Call {number}</a>}
+                <div style={{ color: "#fff" }}><TellHim kind="danger" label="Yes, let him know" text="Please call me." /></div>
                 <a style={button} href="tel:14416">Call Tele-MANAS 14416</a>
                 <a style={button} href="tel:112">Emergency: call 112</a>
                 <button type="button" autoFocus onClick={close} style={{ minHeight: 44, color: "#c9d2ff" }}>Close</button>

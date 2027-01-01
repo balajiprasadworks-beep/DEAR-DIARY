@@ -6,6 +6,7 @@ import type { Note } from "./link"
 import { Night } from "./Night"
 import { readPref, writePref } from "./prefs"
 import { reply } from "./replies"
+import { slot } from "./profile"
 import { SupportPopup } from "./SupportPopup"
 import { Weather } from "./Weather"
 
@@ -18,7 +19,7 @@ const greeting = () => {
     const h = new Date().getHours()
     return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"
 }
-const usedIds = (): string[] => { try { return JSON.parse(localStorage.getItem("replies") ?? "[]") } catch { return [] } }
+const usedIds = (): string[] => { try { return JSON.parse(localStorage.getItem(slot("replies")) ?? "[]") } catch { return [] } }
 
 type Props = { journal: Journal; save: (j: Journal) => boolean; date: string; setDate: (d: string) => void; notes: Note[]; onKept: (line: string) => void }
 
@@ -71,7 +72,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
         if (!save(saveEntry(journal, entry))) return setStatus("Your phone could not save this. Free some space, then try again.")
         const r = reply({ mood: entry.mood, who: entry.who, what: entry.what, text: `${entry.text} ${entry.why ?? ""}`, tired }, usedIds())
         if (r.support) setSupport(true)
-        else try { localStorage.setItem("replies", JSON.stringify([r.id, ...usedIds()].slice(0, 60))) } catch { /* may repeat */ }
+        else try { localStorage.setItem(slot("replies"), JSON.stringify([r.id, ...usedIds()].slice(0, 60))) } catch { /* may repeat */ }
         return r
     }
     const entry = (m: Mood, more: Partial<Entry> = {}): Entry =>

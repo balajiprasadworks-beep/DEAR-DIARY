@@ -215,3 +215,7 @@ h3 { font-size: .95rem; }
 @keyframes glow { to { opacity: .6; } }
 .adder .emoji { width: 5rem; flex: none; text-align: center; }
 .yesterday { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem; font-weight: 700; }
+
+.tell { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.tell a { display: inline-flex; align-items: center; text-decoration: none; color: #33174a; }
+.tell p { font-weight: 700; }

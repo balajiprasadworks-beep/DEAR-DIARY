@@ -17,6 +17,7 @@ export function SendPage() {
     const [status, setStatus] = useState("")
     const [busy, setBusy] = useState(false)
 
+    const [bot, setBot] = useState<{ ready: boolean; connected?: boolean; url?: string }>()
     const run = async (job: () => Promise<void>) => {
         setBusy(true)
         setStatus("")
@@ -93,7 +94,21 @@ export function SendPage() {
                         </li>
                     ))}
                 </ul>
-                <h2>Link the phone</h2>
+                <h2>Alerts on Telegram</h2>
+                {!bot && <button className="chip" disabled={busy} onClick={() => void run(async () => setBot(await api({ action: "telegram" }, await token())))}>Set up alerts</button>}
+                {bot && !bot.ready && <p>Add TELEGRAM_BOT_TOKEN in Supabase first.</p>}
+                {bot?.ready && (
+                    <>
+                        {bot.connected && <p>Connected.</p>}
+                        <p><a href={bot.url} target="_blank" rel="noreferrer">1. Open your bot and press Start</a></p>
+                        <button className="chip" disabled={busy} onClick={() => void run(async () => {
+                            const { connected } = await api({ action: "telegramCheck" }, await token())
+                            setBot({ ...bot, connected })
+                            setStatus(connected ? "Alerts connected." : "Not seen yet. Press Start in Telegram, then check again.")
+                        })}>2. Check connection</button>
+                    </>
+                )}
+                <h2>Create a profile or link a phone</h2>
                 <button className="chip" disabled={busy} onClick={() => void run(async () => setCode((await api({ action: "linkCode" }, await token())).code))}>
                     Make a one-time code
                 </button>

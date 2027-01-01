@@ -3,6 +3,7 @@ import type { LinkState } from "./link"
 import { NoteSettings } from "./NoteSettings"
 import { LockSettings } from "./LockSettings"
 import { CareSettings } from "./CareSettings"
+import { currentProfile, signOut } from "./profile"
 import { PersonaliseSettings } from "./PersonaliseSettings"
 import { WallpaperSettings } from "./WallpaperSettings"
 import { backUp as saveCopy } from "./safety"
@@ -59,6 +60,12 @@ export function Settings({ journal, save, link, wall, chooseWall }: Props) {
             <p className="status" role="status">{status}</p>
             </div>
             <div className="panel"><CareSettings /></div>
+            {currentProfile() && (
+                <div className="panel">
+                    <h2>Your profile</h2>
+                    <button type="button" className="chip" onClick={() => { signOut(); location.reload() }}>Sign out</button>
+                </div>
+            )}
             <PersonaliseSettings />
             <WallpaperSettings value={wall} choose={chooseWall} />
             <div className="panel"><LockSettings /></div>
