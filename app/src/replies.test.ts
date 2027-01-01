@@ -32,7 +32,11 @@ test("uses the name on the chip", () => {
 test("a large library with no blank lines, and feeling words count", () => {
     console.log("lines:", librarySize(), "unique:", new Set(allLines().flatMap(([, l]) => l)).size)
     expect(librarySize()).toBeGreaterThan(900)
-    for (const [, lines] of allLines()) for (const l of lines) expect(l.trim().length).toBeGreaterThan(2)
+    for (const [title, lines] of allLines()) for (const l of lines) {
+        expect(l.trim().length).toBeGreaterThan(2)
+        // Replies pop up as a small message bubble.
+        if (!title.startsWith("Words suggesting danger")) expect(l.length, l).toBeLessThanOrEqual(40)
+    }
     expect(reply(day({ mood: "sunny", feeling: "Adipoli" })).id).toMatch(/^feel-Adipoli/)
     expect(reply(day({ mood: "cloudy", text: "funeral today" })).id).toMatch(/^loss/)
     expect(reply(day({ mood: "sunny", text: "my grandfather passed away" })).id).toBe("mixed.0")
