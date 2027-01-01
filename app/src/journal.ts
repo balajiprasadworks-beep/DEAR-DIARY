@@ -7,6 +7,7 @@ export type Entry = {
     who: string[]
     what: string[]
     text: string
+    why?: string // why it was good
     updatedAt: number
 }
 export type Journal = {
@@ -73,6 +74,7 @@ const isEntry = (key: string, e: any): e is Entry =>
     e?.date === key &&
     MOODS.includes(e.mood) &&
     typeof e.text === "string" &&
+    (e.why === undefined || typeof e.why === "string") &&
     typeof e.updatedAt === "number" &&
     [e.who, e.what].every((a) => Array.isArray(a) && a.every((s) => typeof s === "string"))
 

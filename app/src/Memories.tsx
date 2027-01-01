@@ -21,6 +21,7 @@ export function Memories({ journal, open, notes }: { journal: Journal; open: (da
                 <span>
                     <strong>{label ?? longDate(e.date)}</strong>
                     {e.text && <span className="words">{e.text}</span>}
+                    {e.why && <span className="words why">{e.why}</span>}
                     <small>{[...e.who, ...e.what].join(", ")}</small>
                 </span>
             </button>

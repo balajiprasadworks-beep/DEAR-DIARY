@@ -5,8 +5,10 @@ import { Celebrate } from "./Celebrate"
 import { Intro } from "./Intro"
 import { dayKey } from "./journal"
 import { useLink } from "./link"
+import { LockScreen } from "./LockScreen"
 import { Memories } from "./Memories"
 import { QuoteToast } from "./QuoteToast"
+import { backUp, backupDue, readLock } from "./safety"
 import { Settings } from "./Settings"
 import { useJournal } from "./store"
 import { Today } from "./Today"
@@ -19,7 +21,7 @@ const ICONS = {
 }
 type Tab = keyof typeof ICONS
 const TABS = Object.keys(ICONS) as Tab[]
-const MONTH = 30 * 24 * 60 * 60 * 1000
+const AWAY = 60 * 1000
 
 export function App() {
     const [journal, save] = useJournal()
@@ -29,6 +31,17 @@ export function App() {
     // The bloom plays once per launch, and not when she arrives from an alert.
     const [intro, setIntro] = useState(() => !asked && !sessionStorage.getItem("intro"))
     const [celebrating, setCelebrating] = useState(false)
+    const [locked, setLocked] = useState(() => !!readLock())
+    // Lock again after a minute away. The screens stay mounted, so nothing half-written is lost.
+    useEffect(() => {
+        let left = 0
+        const watch = () => {
+            if (document.visibilityState === "hidden") left = Date.now()
+            else if (left && Date.now() - left > AWAY && readLock()) { setLocked(true); setCelebrating(false) }
+        }
+        document.addEventListener("visibilitychange", watch)
+        return () => document.removeEventListener("visibilitychange", watch)
+    }, [])
 
     const first = Object.keys(journal.entries).sort()[0]
     const linked = useLink(first ? Number(first.slice(8)) : null)
@@ -36,22 +49,27 @@ export function App() {
     useEffect(() => { window.scrollTo(0, 0) }, [tab, date])
 
     const open = (d: string) => { setDate(d); setTab("Today") }
-    const oldest = Object.values(journal.entries).reduce((min, e) => Math.min(min, e.updatedAt), Date.now())
-    const backupDue = Date.now() - (journal.lastBackup ?? oldest) > MONTH
+    const due = backupDue(journal)
+    const offerBackup = async () => {
+        const ok = await backUp(journal)
+        if (ok) save({ ...journal, lastBackup: Date.now() })
+        return ok
+    }
 
     return (
         <MotionConfig reducedMotion="user">
             <div className="sky-bg" aria-hidden="true"><i /><i /><i /></div>
             <AnimatePresence>
                 {intro && <Intro key="intro" done={() => { sessionStorage.setItem("intro", "1"); setIntro(false) }} />}
-                {celebrating && <Celebrate key="celebrate" close={() => setCelebrating(false)} />}
+                {celebrating && <Celebrate key="celebrate" close={() => setCelebrating(false)} offerBackup={due ? offerBackup : undefined} />}
             </AnimatePresence>
-            {!intro && !celebrating && <QuoteToast />}
-            <div inert={intro || celebrating}>
+            {!intro && !celebrating && !locked && <QuoteToast />}
+            {locked && !intro && <LockScreen unlock={() => setLocked(false)} />}
+            <div hidden={locked} inert={intro || celebrating}>
                 <main>
-                    {backupDue && tab !== "Settings" && (
+                    {due && tab !== "Settings" && (
                         <button className="reminder" onClick={() => setTab("Settings")}>
-                            It has been a while. Back up your journal.
+                            Your journal has days worth keeping. Back it up.
                         </button>
                     )}
                     <motion.div key={tab} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>

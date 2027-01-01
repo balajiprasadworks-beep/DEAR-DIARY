@@ -1,27 +1,15 @@
 import { useState } from "react"
 import type { LinkState } from "./link"
 import { NoteSettings } from "./NoteSettings"
-import { dayKey, merge, parse, removeChip, type ChipKind, type Journal } from "./journal"
+import { LockSettings } from "./LockSettings"
+import { backUp as saveCopy } from "./safety"
+import { merge, parse, removeChip, type ChipKind, type Journal } from "./journal"
 
 export function Settings({ journal, save, link }: { journal: Journal; save: (j: Journal) => boolean; link: LinkState }) {
     const [status, setStatus] = useState("")
 
     const backUp = async () => {
-        const name = `journal-backup-${dayKey(new Date())}.json`
-        const file = new File([JSON.stringify(journal)], name, { type: "application/json" })
-        try {
-            if (navigator.canShare?.({ files: [file] })) {
-                await navigator.share({ files: [file] }) // iPhone: "Save to Files"
-            } else {
-                const a = document.createElement("a")
-                a.href = URL.createObjectURL(file)
-                a.download = name
-                a.click()
-                setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-            }
-        } catch {
-            return setStatus("Backup was not saved.")
-        }
+        if (!(await saveCopy(journal))) return setStatus("Backup was not saved.")
         save({ ...journal, lastBackup: Date.now() })
         setStatus("Backup made. Check that it is in your Files app.")
     }
@@ -65,6 +53,7 @@ export function Settings({ journal, save, link }: { journal: Journal; save: (j: 
             </label>
             <p className="status" role="status">{status}</p>
             </div>
+            <div className="panel"><LockSettings /></div>
             <div className="panel"><NoteSettings {...link} /></div>
             <div className="panel">
             <h2>Your choices</h2>

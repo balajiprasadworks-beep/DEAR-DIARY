@@ -21,12 +21,13 @@ export function Today({ journal, save, date, setDate, onKept }: Props) {
     const [who, setWho] = useState(saved?.who ?? [])
     const [what, setWhat] = useState(saved?.what ?? [])
     const [text, setText] = useState(saved?.text ?? "")
+    const [why, setWhy] = useState(saved?.why ?? "")
     const [status, setStatus] = useState("")
     const today = dayKey(new Date())
 
     const keep = () => {
         if (!mood) return setStatus("Pick the weather for your day first.")
-        const ok = save(saveEntry(journal, { date, mood, who, what, text: text.trim(), updatedAt: Date.now() }))
+        const ok = save(saveEntry(journal, { date, mood, who, what, text: text.trim(), why: why.trim() || undefined, updatedAt: Date.now() }))
         if (!ok) return setStatus("Your phone could not save this. Free some space, then try again.")
         setStatus("Kept.")
         onKept()
@@ -92,6 +93,12 @@ export function Today({ journal, save, date, setDate, onKept }: Props) {
                 <span>{prompt(who, what)}</span>
                 <textarea rows={3} value={text} onChange={(e) => { setText(e.target.value); setStatus("") }} />
             </label>
+            {(text.trim() || why) && (
+                <label className="line panel">
+                    <span>Why was it good?</span>
+                    <textarea rows={2} placeholder="Only if you feel like it" value={why} onChange={(e) => { setWhy(e.target.value); setStatus("") }} />
+                </label>
+            )}
             <motion.button className="keep" whileTap={{ scale: 0.97 }}>Keep it</motion.button>
             <p className="status" role="status">{status}</p>
             {saved && (
@@ -100,7 +107,7 @@ export function Today({ journal, save, date, setDate, onKept }: Props) {
                     onClick={() => {
                         if (!window.confirm("Delete this day's entry?")) return
                         save(removeEntry(journal, date))
-                        setMood(undefined); setWho([]); setWhat([]); setText(""); setStatus("Deleted.")
+                        setMood(undefined); setWho([]); setWhat([]); setText(""); setWhy(""); setStatus("Deleted.")
                     }}
                 >
                     Delete this entry
