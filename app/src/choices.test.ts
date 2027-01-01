@@ -27,3 +27,10 @@ describe("her own buttons", () => {
             expect(recaps(saveEntry(emptyJournal(), e), day)).toEqual([])
     })
 })
+
+it("lets her remove a topic from tomorrow and keeps her emoji through a restore", () => {
+    const j = hide(emptyJournal(), "what", "Rain", "2027-01-01")
+    expect(choices(j, "what", "2027-01-01")).toContain("Rain")
+    expect(choices(j, "what", "2027-01-02")).not.toContain("Rain")
+    expect(merge(emptyJournal(), { ...j, icons: { Cricket: "🏏" } }).icons).toEqual({ Cricket: "🏏" })
+})

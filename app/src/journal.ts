@@ -18,11 +18,12 @@ export type Journal = {
     chips: Record<ChipKind, string[]>
     lastBackup?: number
     feelings?: Feeling[] // her own words
+    icons?: Record<string, string> // emoji she gave a person or topic
     hidden?: Record<string, string> // "kind:name" -> first day it is no longer offered
     order?: Partial<Record<Arrangeable, string[]>>
 }
 export type Feeling = { name: string; icon: string; mood: Mood; from?: string }
-export type Arrangeable = "feeling" | "who"
+export type Arrangeable = "feeling" | ChipKind
 
 const f = (name: string, icon: string, mood: Mood): Feeling => ({ name, icon, mood })
 export const FEELINGS: Feeling[] = [
@@ -39,7 +40,7 @@ export const allFeelings = (j: Journal) => [...FEELINGS, ...(j.feelings ?? [])]
 
 /** The buttons to offer today, in her order. Anything already picked stays visible. */
 export function choices(j: Journal, kind: Arrangeable, today: string, picked: string[] = []): string[] {
-    const names = kind === "who" ? j.chips.who : allFeelings(j).filter((x) => !x.from || x.from <= today).map((x) => x.name)
+    const names = kind === "who" ? j.chips.who : kind === "what" ? orderedChips(j, "what") : allFeelings(j).filter((x) => !x.from || x.from <= today).map((x) => x.name)
     const order = j.order?.[kind] ?? []
     const rank = (n: string) => (order.includes(n) ? order.indexOf(n) : order.length + names.indexOf(n))
     return names
@@ -152,7 +153,7 @@ export function merge(mine: Journal, backup: Journal): Journal {
         if (!current || e.updatedAt > current.updatedAt) out = saveEntry(out, e)
     }
     for (const x of backup.feelings ?? []) if (!allFeelings(out).some((y) => y.name === x.name)) out = { ...out, feelings: [...(out.feelings ?? []), x] }
-    out = { ...out, hidden: { ...backup.hidden, ...out.hidden }, order: { ...backup.order, ...out.order } }
+    out = { ...out, icons: { ...backup.icons, ...out.icons }, hidden: { ...backup.hidden, ...out.hidden }, order: { ...backup.order, ...out.order } }
     for (const kind of ["who", "what"] as const) for (const c of backup.chips[kind]) out = addChip(out, kind, c)
     return out
 }

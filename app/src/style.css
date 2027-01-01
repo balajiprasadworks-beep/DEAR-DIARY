@@ -199,3 +199,19 @@ textarea::placeholder { color: #a892b6; }
 .walls button { aspect-ratio: 9 / 16; border-radius: .8rem; overflow: hidden; background: #fff; box-shadow: var(--lift); font-weight: 700; }
 .walls button[aria-pressed="true"] { outline: 3px solid var(--rose); outline-offset: 2px; }
 .walls img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Personal touches */
+:root[data-theme="lavender"] { --rose: #7a4bb5; --grad: linear-gradient(115deg, #5b3f9e, #8a5cc4 55%, #c58ad0); }
+:root[data-theme="ocean"] { --rose: #1f6f94; --grad: linear-gradient(115deg, #1d4e86, #1f7f9c 55%, #3fae9f); }
+:root[data-theme="forest"] { --rose: #3d7a4a; --grad: linear-gradient(115deg, #2f5d3c, #4d8a50 55%, #9aab55); }
+h3 { font-size: .95rem; }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 600; }
+.check input { width: 22px; height: 22px; accent-color: var(--rose); }
+.welcome { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; padding: 1rem; background: rgb(51 23 74 / .45); }
+.welcome .panel { background: #fff; width: min(100vw - 2rem, 24rem); }
+.jar-box { align-items: center; }
+.jar { width: 9rem; height: 10rem; border: 3px solid rgb(123 63 160 / .35); border-top-width: 10px; border-radius: 1.2rem 1.2rem 2.8rem 2.8rem; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; gap: 2px; padding: .6rem; overflow: hidden; background: rgb(255 255 255 / .55); }
+.jar i { width: 14px; height: 20px; border-radius: 50% 0 50% 50%; background: linear-gradient(160deg, #f7b7c9, #d4608f); box-shadow: 0 0 8px #f7b7c9; animation: glow 3s ease-in-out infinite alternate; }
+@keyframes glow { to { opacity: .6; } }
+.adder .emoji { width: 5rem; flex: none; text-align: center; }
+.yesterday { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem; font-weight: 700; }

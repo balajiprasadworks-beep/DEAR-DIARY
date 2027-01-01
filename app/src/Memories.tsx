@@ -1,6 +1,7 @@
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Bloom } from "./Bloom"
+import { Jar } from "./Jar"
 import { dayKey, fromKey, recaps, type Entry, type Journal } from "./journal"
 import type { Note } from "./link"
 import { Weather } from "./Weather"
@@ -55,6 +56,7 @@ export function Memories({ journal, open, notes }: { journal: Journal; open: (da
     return (
         <section>
             <h1>Memories</h1>
+            {!filter && <Jar days={entries.length} />}
             {!filter && returning.length > 0 && <ul className="cards returning">{returning.map((r) => card(r.entry, r.label))}</ul>}
             {!filter && letters}
             <div className="chips">

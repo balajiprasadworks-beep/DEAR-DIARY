@@ -1,10 +1,10 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react"
 import { useRef, useState } from "react"
 import { Floating } from "./Floating"
-import { addChip, addFeeling, allFeelings, arrange, choices, dayKey, fromKey, hide, isHard, orderedChips, prompt, removeEntry, saveEntry, type Entry, type Journal, type Mood } from "./journal"
+import { addChip, addFeeling, allFeelings, arrange, choices, dayKey, fromKey, hide, isHard, nextDay, prompt, removeEntry, saveEntry, type Entry, type Journal, type Mood } from "./journal"
 import type { Note } from "./link"
 import { Night } from "./Night"
-import { readPref } from "./prefs"
+import { readPref, writePref } from "./prefs"
 import { reply } from "./replies"
 import { SupportPopup } from "./SupportPopup"
 import { Weather } from "./Weather"
@@ -13,7 +13,6 @@ const ICON: Record<string, string> = {
     Amma: "🌸", Achan: "🌳", Brother: "🤝", Balaji: "💌", Friends: "🎈", Classmates: "📚", Teacher: "✏️", Myself: "🪞", God: "🪔",
     Food: "🍛", "Call home": "📞", College: "🎓", Learning: "💡", "Small win": "🏆", Travel: "🚌", Rain: "🌧️", Rest: "😴", Laugh: "😄", Surprise: "🎁", Health: "🌿", Music: "🎵",
 }
-const CARDS = 5
 
 const greeting = () => {
     const h = new Date().getHours()
@@ -40,6 +39,13 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     const [support, setSupport] = useState(false)
     const today = dayKey(new Date())
     const name = readPref("name")
+    const [emoji, setEmoji] = useState("")
+    const [kinds] = useState(() => [0, 1, 2, 3, 4].filter((k) => !(k === 1 && readPref("hideWho")) && !(k === 2 && readPref("hideWhat"))))
+    const CARDS = kinds.length
+    const ask = (i: number, fallback: string) => readPref(`q${i}`) || fallback
+    // Only after a night she lit the lamp, and only until she answers or skips.
+    const before = Object.keys(journal.entries).find((d) => nextDay(d) === today && journal.entries[d].tired)
+    const [skipped, setSkipped] = useState(() => readPref("skipYesterday") === today)
 
     const x = useMotionValue(0)
     const tilt = useTransform(x, [-200, 200], [-9, 9])
@@ -97,15 +103,34 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
         setFeeling(known?.name ?? n); setMood(known?.mood ?? m); setAdding(false); setWord("")
         setStatus(known ? "" : `“${n}” is set for today. It gets its own button tomorrow.`)
     }
-    const addWho = () => {
+    const addName = (kind: "who" | "what") => {
         const n = word.trim()
         if (!n) return
-        const next = addChip(journal, "who", n)
-        save(next)
-        const real = next.chips.who.find((c) => c.toLowerCase() === n.toLowerCase())!
-        if (!who.includes(real)) setWho([...who, real])
-        setAdding(false); setWord("")
+        const next = addChip(journal, kind, n)
+        const real = next.chips[kind].find((c) => c.toLowerCase() === n.toLowerCase())!
+        save(emoji.trim() ? { ...next, icons: { ...next.icons, [real]: emoji.trim() } } : next)
+        const [list, set] = kind === "who" ? [who, setWho] : [what, setWhat]
+        if (!list.includes(real)) set([...list, real])
+        setAdding(false); setWord(""); setEmoji("")
     }
+    const picker = (kind: "who" | "what", picked: string[], set: (v: string[]) => void, addLabel: string) => (
+        <>
+            <Floating
+                items={choices(journal, kind, today, picked)} picked={picked} icon={(n) => journal.icons?.[n] ?? ICON[n] ?? "✨"}
+                pick={(n) => set(picked.includes(n) ? picked.filter((w) => w !== n) : [...picked, n])}
+                addLabel={addLabel} add={() => setAdding(true)}
+                arrange={(names) => save(arrange(journal, kind, names))} remove={(n) => save(hide(journal, kind, n, today))}
+                arranging={arranging} setArranging={setArranging}
+            />
+            {adding && (
+                <div className="adder">
+                    <input aria-label="Name" placeholder={kind === "who" ? "Their name" : "What was it?"} maxLength={24} value={word} autoFocus onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addName(kind) }} />
+                    <input type="text" className="emoji" aria-label="Emoji, optional" placeholder="🙂" maxLength={8} value={emoji} onChange={(e) => setEmoji(e.target.value)} />
+                    <button type="button" className="chip" onClick={() => addName(kind)}>Add</button>
+                </div>
+            )}
+        </>
+    )
 
     const happy = Object.values(journal.entries).filter((e) => e.date !== date && e.text && !e.tired && !isHard(e.mood))
     const [memory] = useState(() => Math.random())
@@ -113,7 +138,14 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     const cards = [
         <>
             <p className="hello">{greeting()}{name && `, ${name}`}</p>
-            <h1>{date === today ? "How was today?" : "How was that day?"}</h1>
+            <h1>{date === today ? ask(0, "How was today?") : "How was that day?"}</h1>
+            {date === today && before && !skipped && (
+                <p className="yesterday">
+                    <span>Anything to add about yesterday?</span>
+                    <button type="button" className="chip" onClick={() => { writePref("skipYesterday", today); setDate(before) }}>Yes</button>
+                    <button type="button" className="quiet" onClick={() => { writePref("skipYesterday", today); setSkipped(true) }}>Skip</button>
+                </p>
+            )}
             <input type="date" aria-label="Day" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} />
             <Floating
                 items={choices(journal, "feeling", today, feeling ? [feeling] : [])} picked={feeling ? [feeling] : []}
@@ -136,36 +168,16 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
             <button type="button" className="chip tired" onClick={() => setNight(true)}>🌙 I'm tired today</button>
         </>,
         <>
-            <h1>Who was in it?</h1>
-            <Floating
-                items={choices(journal, "who", today, who)} picked={who} icon={(n) => ICON[n] ?? "✨"}
-                pick={(n) => setWho(who.includes(n) ? who.filter((w) => w !== n) : [...who, n])}
-                addLabel="add new person" add={() => setAdding(true)}
-                arrange={(names) => save(arrange(journal, "who", names))} remove={(n) => save(hide(journal, "who", n, today))}
-                arranging={arranging} setArranging={setArranging}
-            />
-            {adding && (
-                <div className="adder">
-                    <input aria-label="Name" placeholder="Their name" maxLength={24} value={word} autoFocus onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addWho() }} />
-                    <button type="button" className="chip" onClick={addWho}>Add</button>
-                </div>
-            )}
+            <h1>{ask(1, "Who was in it?")}</h1>
+            {picker("who", who, setWho, "add new person")}
         </>,
         <>
-            <h1>What was it about?</h1>
-            <div className="float">
-                {orderedChips(journal, "what").map((c, i) => (
-                    <span key={c} className="bob" style={{ animationDelay: `${-(i % 7) * 0.8}s` }}>
-                        <button type="button" className="chip" aria-pressed={what.includes(c)} onClick={() => setWhat(what.includes(c) ? what.filter((w) => w !== c) : [...what, c])}>
-                            <span aria-hidden="true">{ICON[c] ?? "✨"}</span> {c}
-                        </button>
-                    </span>
-                ))}
-            </div>
+            <h1>{ask(2, "What was it about?")}</h1>
+            {picker("what", what, setWhat, "add new topic")}
         </>,
         <>
             <label className="line">
-                <span>{prompt(who, what)}</span>
+                <span>{ask(3, prompt(who, what))}</span>
                 <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} />
             </label>
             <label className="line">
@@ -194,7 +206,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     return (
         <div className="deck-screen">
             <div className="petals" role="img" aria-label={`Card ${step + 1} of ${CARDS}`}>
-                {cards.map((_, i) => <motion.i key={i} animate={{ scale: i <= step ? 1.25 : 0.8, opacity: i <= step ? 1 : 0.3 }} />)}
+                {kinds.map((_, i) => <motion.i key={i} animate={{ scale: i <= step ? 1.25 : 0.8, opacity: i <= step ? 1 : 0.3 }} />)}
             </div>
             <div className="stack">
                 <AnimatePresence mode="popLayout" initial={false} custom={dir}>
@@ -204,7 +216,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                         initial="in" animate="at" exit="out" transition={{ type: "spring", stiffness: 260, damping: 28 }}
                     >
                         <motion.div
-                            className="qcard" data-card={step} data-mood={mood} style={{ x, rotate: tilt }}
+                            className="qcard" data-card={kinds[step]} data-mood={mood} style={{ x, rotate: tilt }}
                             onPointerDown={(e) => {
                                 swiped.current = false
                                 if (arranging || (e.target as Element).closest("input, textarea")) return
@@ -220,7 +232,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                             onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
                             onClickCapture={(e) => { if (swiped.current) { e.stopPropagation(); e.preventDefault(); swiped.current = false } }}
                         >
-                            {cards[step]}
+                            {cards[kinds[step]]}
                             <div className="hills" aria-hidden="true" />
                         </motion.div>
                     </motion.div>

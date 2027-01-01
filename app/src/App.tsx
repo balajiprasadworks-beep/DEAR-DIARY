@@ -1,5 +1,7 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { useEffect, useState } from "react"
+import { applyTheme } from "./PersonaliseSettings"
+import { Welcome } from "./Welcome"
 import { Calendar } from "./Calendar"
 import { Celebrate } from "./Celebrate"
 import { Intro } from "./Intro"
@@ -48,6 +50,8 @@ export function App() {
         return () => document.removeEventListener("visibilitychange", watch)
     }, [])
 
+    const [welcome, setWelcome] = useState(() => !readPref("welcomed") && !Object.keys(journal.entries).length)
+    useEffect(() => applyTheme(readPref("theme")), [])
     const first = Object.keys(journal.entries).sort()[0]
     const linked = useLink(first ? Number(first.slice(8)) : null)
 
@@ -70,7 +74,8 @@ export function App() {
                 {intro && <Intro key="intro" done={() => { sessionStorage.setItem("intro", "1"); setIntro(false) }} />}
                 {celebrating && <Celebrate key="celebrate" line={celebrating} close={() => setCelebrating(undefined)} offerBackup={due ? offerBackup : undefined} />}
             </AnimatePresence>
-            {!intro && !celebrating && !locked && <QuoteToast />}
+            {!intro && !celebrating && !locked && !welcome && <QuoteToast />}
+            {welcome && !intro && !locked && <Welcome done={() => setWelcome(false)} />}
             {locked && !intro && <LockScreen unlock={() => setLocked(false)} />}
             <div hidden={locked} inert={intro || !!celebrating}>
                 <main className={picture ? "has-wall" : undefined}>

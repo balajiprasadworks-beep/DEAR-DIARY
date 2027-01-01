@@ -3,6 +3,7 @@ import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 import { Bloom } from "./Bloom"
 import { Bubble } from "./Bubble"
+import { readPref } from "./prefs"
 
 const heart = confetti.shapeFromPath({ path: "M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z" })
 const petal = confetti.shapeFromPath({ path: "M8 0C14 6 14 14 8 20C2 14 2 6 8 0z" })
@@ -11,7 +12,8 @@ const colors = ["#d4608f", "#f7b7c9", "#f2b84b", "#a78bda", "#6fb598"]
 export function Celebrate({ line, close, offerBackup }: { line: string; close: () => void; offerBackup?: () => Promise<boolean> }) {
     const [saved, setSaved] = useState<boolean>()
     useEffect(() => {
-        const base = { shapes: [heart, petal], colors, scalar: 1.5, zIndex: 60, disableForReducedMotion: true }
+        const party = { petals: [petal], hearts: [heart], stars: ["star" as const], confetti: ["square" as const, "circle" as const] }[readPref("party") as "petals"] ?? [petal]
+        const base = { shapes: party, colors, scalar: 1.5, zIndex: 60, disableForReducedMotion: true }
         const timers = [
             setTimeout(() => void confetti({ ...base, particleCount: 60, spread: 90, startVelocity: 38, origin: { y: 0.55 } }), 350),
             setTimeout(() => void confetti({ ...base, particleCount: 35, angle: 60, spread: 60, origin: { x: 0, y: 0.75 } }), 750),
