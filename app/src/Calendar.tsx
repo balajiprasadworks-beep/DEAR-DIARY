@@ -32,7 +32,7 @@ export function Calendar({ journal, open }: { journal: Journal; open: (date: str
                             aria-label={`${i + 1} ${title}${e ? `, has an entry` : ""}`}
                         >
                             {i + 1}
-                            {e && <Weather mood={e.mood} size={26} />}
+                            {e && (e.tired ? <span aria-hidden="true">🪔</span> : <Weather mood={e.mood} size={26} />)}
                         </button>
                     )
                 })}

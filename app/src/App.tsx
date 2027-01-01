@@ -30,14 +30,14 @@ export function App() {
     const [date, setDate] = useState(() => dayKey(new Date()))
     // The bloom plays once per launch, and not when she arrives from an alert.
     const [intro, setIntro] = useState(() => !asked && !sessionStorage.getItem("intro"))
-    const [celebrating, setCelebrating] = useState(false)
+    const [celebrating, setCelebrating] = useState<string>()
     const [locked, setLocked] = useState(() => !!readLock())
     // Lock again after a minute away. The screens stay mounted, so nothing half-written is lost.
     useEffect(() => {
         let left = 0
         const watch = () => {
             if (document.visibilityState === "hidden") left = Date.now()
-            else if (left && Date.now() - left > AWAY && readLock()) { setLocked(true); setCelebrating(false) }
+            else if (left && Date.now() - left > AWAY && readLock()) { setLocked(true); setCelebrating(undefined) }
         }
         document.addEventListener("visibilitychange", watch)
         return () => document.removeEventListener("visibilitychange", watch)
@@ -61,19 +61,19 @@ export function App() {
             <div className="sky-bg" aria-hidden="true"><i /><i /><i /></div>
             <AnimatePresence>
                 {intro && <Intro key="intro" done={() => { sessionStorage.setItem("intro", "1"); setIntro(false) }} />}
-                {celebrating && <Celebrate key="celebrate" close={() => setCelebrating(false)} offerBackup={due ? offerBackup : undefined} />}
+                {celebrating && <Celebrate key="celebrate" line={celebrating} close={() => setCelebrating(undefined)} offerBackup={due ? offerBackup : undefined} />}
             </AnimatePresence>
             {!intro && !celebrating && !locked && <QuoteToast />}
             {locked && !intro && <LockScreen unlock={() => setLocked(false)} />}
-            <div hidden={locked} inert={intro || celebrating}>
+            <div hidden={locked} inert={intro || !!celebrating}>
                 <main>
                     {due && tab !== "Settings" && (
                         <button className="reminder" onClick={() => setTab("Settings")}>
                             Your journal has days worth keeping. Back it up.
                         </button>
                     )}
-                    <motion.div key={tab} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-                        {tab === "Today" && <Today key={date} journal={journal} save={save} date={date} setDate={setDate} onKept={() => setCelebrating(true)} />}
+                    <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+                        {tab === "Today" && <Today key={date} journal={journal} save={save} date={date} setDate={setDate} notes={linked.notes} onKept={setCelebrating} />}
                         {tab === "Calendar" && <Calendar journal={journal} open={open} />}
                         {tab === "Memories" && <Memories journal={journal} open={open} notes={linked.notes} />}
                         {tab === "Settings" && <Settings journal={journal} save={save} link={linked} />}

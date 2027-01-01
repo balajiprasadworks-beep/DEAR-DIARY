@@ -8,6 +8,8 @@ export type Entry = {
     what: string[]
     text: string
     why?: string // why it was good
+    feeling?: string // the word she tapped
+    tired?: boolean // saved by lighting the lamp
     updatedAt: number
 }
 export type Journal = {
@@ -15,7 +17,53 @@ export type Journal = {
     entries: Record<string, Entry>
     chips: Record<ChipKind, string[]>
     lastBackup?: number
+    feelings?: Feeling[] // her own words
+    hidden?: Record<string, string> // "kind:name" -> first day it is no longer offered
+    order?: Partial<Record<Arrangeable, string[]>>
 }
+export type Feeling = { name: string; icon: string; mood: Mood; from?: string }
+export type Arrangeable = "feeling" | "who"
+
+const f = (name: string, icon: string, mood: Mood): Feeling => ({ name, icon, mood })
+export const FEELINGS: Feeling[] = [
+    f("Happy", "😄", "sunny"), f("Loved", "🥰", "sunny"), f("Calm", "😌", "fair"), f("Excited", "🤩", "sunny"), f("Good", "🙂", "fair"),
+    f("Adipoli", "😎", "sunny"), f("Santhosham", "🌼", "sunny"), f("Okay", "😐", "cloudy"), f("Kuzhappamilla", "👌", "cloudy"),
+    f("Stressed", "😵", "rainy"), f("Madi", "😴", "cloudy"), f("Sad", "😢", "rainy"), f("Vishamam", "💧", "rainy"), f("Angry", "😠", "stormy"),
+]
+export const isHard = (m: Mood) => m === "rainy" || m === "stormy"
+export const nextDay = (key: string) => {
+    const d = fromKey(key)
+    return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))
+}
+export const allFeelings = (j: Journal) => [...FEELINGS, ...(j.feelings ?? [])]
+
+/** The buttons to offer today, in her order. Anything already picked stays visible. */
+export function choices(j: Journal, kind: Arrangeable, today: string, picked: string[] = []): string[] {
+    const names = kind === "who" ? j.chips.who : allFeelings(j).filter((x) => !x.from || x.from <= today).map((x) => x.name)
+    const order = j.order?.[kind] ?? []
+    const rank = (n: string) => (order.includes(n) ? order.indexOf(n) : order.length + names.indexOf(n))
+    return names
+        .filter((n) => picked.includes(n) || !((j.hidden?.[`${kind}:${n}`] ?? "9999") <= today))
+        .sort((a, b) => rank(a) - rank(b))
+}
+
+/** Offered from tomorrow. Typing a word that exists brings it back. */
+export function addFeeling(j: Journal, name: string, mood: Mood, today: string): Journal {
+    const hidden = { ...j.hidden }
+    const known = allFeelings(j).find((x) => x.name.toLowerCase() === name.toLowerCase())
+    if (known) {
+        delete hidden[`feeling:${known.name}`]
+        return { ...j, hidden }
+    }
+    return { ...j, feelings: [...(j.feelings ?? []), { name, icon: "✨", mood, from: nextDay(today) }] }
+}
+
+export const arrange = (j: Journal, kind: Arrangeable, names: string[]): Journal => ({ ...j, order: { ...j.order, [kind]: names } })
+
+/** Stays for the rest of today; gone from tomorrow. Old entries keep the word. */
+export const hide = (j: Journal, kind: Arrangeable, name: string, today: string): Journal => ({
+    ...j, hidden: { ...j.hidden, [`${kind}:${name}`]: nextDay(today) },
+})
 
 export const emptyJournal = (): Journal => ({
     version: 1,
@@ -43,6 +91,12 @@ export const removeEntry = (j: Journal, date: string): Journal => {
 
 export function addChip(j: Journal, kind: ChipKind, word: string): Journal {
     const clean = word.trim()
+    const back = j.chips[kind].find((c) => c.toLowerCase() === clean.toLowerCase())
+    if (back && j.hidden?.[`${kind}:${back}`]) {
+        const hidden = { ...j.hidden }
+        delete hidden[`${kind}:${back}`]
+        return { ...j, hidden }
+    }
     if (!clean || j.chips[kind].some((c) => c.toLowerCase() === clean.toLowerCase())) return j
     return { ...j, chips: { ...j.chips, [kind]: [...j.chips[kind], clean] } }
 }
@@ -97,6 +151,8 @@ export function merge(mine: Journal, backup: Journal): Journal {
         const current = out.entries[e.date]
         if (!current || e.updatedAt > current.updatedAt) out = saveEntry(out, e)
     }
+    for (const x of backup.feelings ?? []) if (!allFeelings(out).some((y) => y.name === x.name)) out = { ...out, feelings: [...(out.feelings ?? []), x] }
+    out = { ...out, hidden: { ...backup.hidden, ...out.hidden }, order: { ...backup.order, ...out.order } }
     for (const kind of ["who", "what"] as const) for (const c of backup.chips[kind]) out = addChip(out, kind, c)
     return out
 }
@@ -107,9 +163,11 @@ const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"} a
 export function recaps(j: Journal, today: string): { label: string; entry: Entry }[] {
     const now = fromKey(today)
     const weekAgo = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7))
-    const out = j.entries[weekAgo] ? [{ label: "A week ago", entry: j.entries[weekAgo] }] : []
+    const gentle = (e: Entry) => !e.tired && !isHard(e.mood)
+    const week = j.entries[weekAgo]
+    const out = week && gentle(week) ? [{ label: "A week ago", entry: week }] : []
     const older = Object.values(j.entries)
-        .filter((e) => e.date < weekAgo && e.date.slice(8) === today.slice(8))
+        .filter((e) => gentle(e) && e.date < weekAgo && e.date.slice(8) === today.slice(8))
         .sort((a, b) => b.date.localeCompare(a.date))
     for (const entry of older) {
         const then = fromKey(entry.date)

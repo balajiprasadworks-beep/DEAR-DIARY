@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { LinkState } from "./link"
 import { NoteSettings } from "./NoteSettings"
 import { LockSettings } from "./LockSettings"
+import { CareSettings } from "./CareSettings"
 import { backUp as saveCopy } from "./safety"
 import { merge, parse, removeChip, type ChipKind, type Journal } from "./journal"
 
@@ -53,6 +54,7 @@ export function Settings({ journal, save, link }: { journal: Journal; save: (j: 
             </label>
             <p className="status" role="status">{status}</p>
             </div>
+            <div className="panel"><CareSettings /></div>
             <div className="panel"><LockSettings /></div>
             <div className="panel"><NoteSettings {...link} /></div>
             <div className="panel">
