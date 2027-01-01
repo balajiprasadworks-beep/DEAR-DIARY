@@ -7,7 +7,7 @@ export default defineConfig({
         react(),
         VitePWA({
             registerType: "autoUpdate",
-            workbox: { importScripts: ["/push-sw.js"], globPatterns: ["**/*.{js,css,html,png,woff2}"] },
+            workbox: { runtimeCaching: [{ urlPattern: /\.jpg$/, handler: "CacheFirst", options: { cacheName: "wallpapers" } }], importScripts: ["/push-sw.js"], globPatterns: ["**/*.{js,css,html,png,woff2}"] },
             manifest: {
                 name: "Dear Diary",
                 short_name: "Dear Diary",

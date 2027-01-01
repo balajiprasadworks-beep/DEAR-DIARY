@@ -3,10 +3,13 @@ import type { LinkState } from "./link"
 import { NoteSettings } from "./NoteSettings"
 import { LockSettings } from "./LockSettings"
 import { CareSettings } from "./CareSettings"
+import { WallpaperSettings } from "./WallpaperSettings"
 import { backUp as saveCopy } from "./safety"
 import { merge, parse, removeChip, type ChipKind, type Journal } from "./journal"
 
-export function Settings({ journal, save, link }: { journal: Journal; save: (j: Journal) => boolean; link: LinkState }) {
+type Props = { journal: Journal; save: (j: Journal) => boolean; link: LinkState; wall: string; chooseWall: (id: string) => void }
+
+export function Settings({ journal, save, link, wall, chooseWall }: Props) {
     const [status, setStatus] = useState("")
 
     const backUp = async () => {
@@ -55,6 +58,7 @@ export function Settings({ journal, save, link }: { journal: Journal; save: (j: 
             <p className="status" role="status">{status}</p>
             </div>
             <div className="panel"><CareSettings /></div>
+            <WallpaperSettings value={wall} choose={chooseWall} />
             <div className="panel"><LockSettings /></div>
             <div className="panel"><NoteSettings {...link} /></div>
             <div className="panel">

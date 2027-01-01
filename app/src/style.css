@@ -188,3 +188,14 @@ textarea::placeholder { color: #a892b6; }
 .qcard[data-card="0"] { gap: .55rem; }
 .qcard[data-card="0"] .float { gap: .45rem .35rem; }
 .qcard[data-card="0"] .float .chip { min-height: 40px; padding: 0 .65rem; font-size: .88rem; }
+
+/* Wallpaper */
+.wall { position: fixed; inset: 0; z-index: -1; background-position: center bottom; background-size: cover; }
+.wall.veil::after { content: ""; position: absolute; inset: 0; background: rgb(255 248 251 / .68); }
+.has-wall .qcard { min-height: 0; background: linear-gradient(165deg, color-mix(in srgb, var(--a) 72%, transparent), color-mix(in srgb, var(--b) 62%, transparent)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.has-wall .hills, .has-wall .stack::before { display: none; }
+.has-wall .qcard { padding-bottom: 1.2rem; }
+.walls { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.walls button { aspect-ratio: 9 / 16; border-radius: .8rem; overflow: hidden; background: #fff; box-shadow: var(--lift); font-weight: 700; }
+.walls button[aria-pressed="true"] { outline: 3px solid var(--rose); outline-offset: 2px; }
+.walls img { width: 100%; height: 100%; object-fit: cover; }

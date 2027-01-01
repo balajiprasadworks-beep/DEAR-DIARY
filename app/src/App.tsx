@@ -10,7 +10,9 @@ import { Memories } from "./Memories"
 import { QuoteToast } from "./QuoteToast"
 import { backUp, backupDue, readLock } from "./safety"
 import { Settings } from "./Settings"
+import { readPref, writePref } from "./prefs"
 import { useJournal } from "./store"
+import { findWallpaper } from "./wallpaper"
 import { Today } from "./Today"
 
 const ICONS = {
@@ -31,6 +33,9 @@ export function App() {
     // The bloom plays once per launch, and not when she arrives from an alert.
     const [intro, setIntro] = useState(() => !asked && !sessionStorage.getItem("intro"))
     const [celebrating, setCelebrating] = useState<string>()
+    const [wall, setWall] = useState(() => readPref("wallpaper"))
+    const picture = findWallpaper(wall)
+    const chooseWall = (id: string) => { writePref("wallpaper", id); setWall(id) }
     const [locked, setLocked] = useState(() => !!readLock())
     // Lock again after a minute away. The screens stay mounted, so nothing half-written is lost.
     useEffect(() => {
@@ -58,7 +63,9 @@ export function App() {
 
     return (
         <MotionConfig reducedMotion="user">
-            <div className="sky-bg" aria-hidden="true"><i /><i /><i /></div>
+            {picture
+                ? <div className={tab === "Today" ? "wall" : "wall veil"} style={{ backgroundImage: `url("${picture.src}")` }} aria-hidden="true" />
+                : <div className="sky-bg" aria-hidden="true"><i /><i /><i /></div>}
             <AnimatePresence>
                 {intro && <Intro key="intro" done={() => { sessionStorage.setItem("intro", "1"); setIntro(false) }} />}
                 {celebrating && <Celebrate key="celebrate" line={celebrating} close={() => setCelebrating(undefined)} offerBackup={due ? offerBackup : undefined} />}
@@ -66,7 +73,7 @@ export function App() {
             {!intro && !celebrating && !locked && <QuoteToast />}
             {locked && !intro && <LockScreen unlock={() => setLocked(false)} />}
             <div hidden={locked} inert={intro || !!celebrating}>
-                <main>
+                <main className={picture ? "has-wall" : undefined}>
                     {due && tab !== "Settings" && (
                         <button className="reminder" onClick={() => setTab("Settings")}>
                             Your journal has days worth keeping. Back it up.
@@ -76,7 +83,7 @@ export function App() {
                         {tab === "Today" && <Today key={date} journal={journal} save={save} date={date} setDate={setDate} notes={linked.notes} onKept={setCelebrating} />}
                         {tab === "Calendar" && <Calendar journal={journal} open={open} />}
                         {tab === "Memories" && <Memories journal={journal} open={open} notes={linked.notes} />}
-                        {tab === "Settings" && <Settings journal={journal} save={save} link={linked} />}
+                        {tab === "Settings" && <Settings journal={journal} save={save} link={linked} wall={wall} chooseWall={chooseWall} />}
                     </motion.div>
                 </main>
                 <nav>
