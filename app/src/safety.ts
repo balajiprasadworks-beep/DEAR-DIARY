@@ -1,3 +1,4 @@
+import { slot } from "./profile"
 import { dayKey, fromKey, type Journal } from "./journal"
 
 const DAY = 86_400_000
@@ -47,9 +48,9 @@ export async function opens(lock: Lock, typed: string): Promise<"pin" | "word" |
 }
 
 export function readLock(): Lock | null {
-    try { return JSON.parse(localStorage.getItem("lock") ?? "null") } catch { return null }
+    try { return JSON.parse(localStorage.getItem(slot("lock")) ?? "null") } catch { return null }
 }
 export function writeLock(lock: Lock | null) {
-    if (lock) localStorage.setItem("lock", JSON.stringify(lock))
-    else localStorage.removeItem("lock")
+    if (lock) localStorage.setItem(slot("lock"), JSON.stringify(lock))
+    else localStorage.removeItem(slot("lock"))
 }

@@ -1,15 +1,16 @@
 // Her phone's connection to the server: notes in, alert settings out. Never entries.
 import { useCallback, useEffect, useState } from "react"
 import { api, ApiError } from "./api"
+import { slot } from "./profile"
 
 export type Note = { id: string; body: string; created_at: string }
 export type Link = { token: string; nudgeTime: string; nudgeOn: boolean; previews: boolean; recaps: boolean }
 
 const read = <T,>(key: string, fallback: T): T => {
-    try { return JSON.parse(localStorage.getItem(key) ?? "") } catch { return fallback }
+    try { return JSON.parse(localStorage.getItem(slot(key)) ?? "") } catch { return fallback }
 }
 const write = (key: string, value: unknown) => {
-    try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* full: the server still has notes */ }
+    try { localStorage.setItem(slot(key), JSON.stringify(value)) } catch { /* full: the server still has notes */ }
 }
 
 export function useLink(monthlyDay: number | null) {
@@ -18,7 +19,7 @@ export function useLink(monthlyDay: number | null) {
 
     const store = (next: Link | null) => {
         if (next) write("link", next)
-        else localStorage.removeItem("link")
+        else localStorage.removeItem(slot("link"))
         setLink(next)
     }
 
@@ -28,7 +29,7 @@ export function useLink(monthlyDay: number | null) {
             write("notes", notes)
             setNotes(notes)
         } catch (e) {
-            if (e instanceof ApiError && e.status === 401) { localStorage.removeItem("link"); setLink(null) }
+            if (e instanceof ApiError && e.status === 401) { localStorage.removeItem(slot("link")); setLink(null) }
         }
     }, [])
 
