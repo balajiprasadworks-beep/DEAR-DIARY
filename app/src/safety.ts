@@ -1,4 +1,5 @@
 import { slot } from "./profile"
+import { packVoices } from "./voice"
 import { dayKey, fromKey, type Journal } from "./journal"
 
 const DAY = 86_400_000
@@ -13,7 +14,8 @@ export function backupDue(j: Journal, now = Date.now()) {
 /** Saves a copy to Files. Returns false if she cancelled or it failed. */
 export async function backUp(j: Journal) {
     const name = `journal-backup-${dayKey(new Date())}.json`
-    const file = new File([JSON.stringify(j)], name, { type: "application/json" })
+    const voices = await packVoices(Object.values(j.entries).filter((e) => e.voice).map((e) => e.date))
+    const file = new File([JSON.stringify({ ...j, voices })], name, { type: "application/json" })
     try {
         if (navigator.canShare?.({ files: [file] })) {
             await navigator.share({ files: [file] }) // iPhone: "Save to Files"

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { api, SUPABASE_KEY, SUPABASE_URL } from "./api"
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
-type Sent = { id: string; body: string; created_at: string; alerted: boolean }
+type Sent = { id: string; body: string; created_at: string; alerted: boolean; letter: boolean }
 
 export function SendPage() {
     const [session, setSession] = useState<Session | null>(null)
@@ -12,6 +12,7 @@ export function SendPage() {
     const [password, setPassword] = useState("")
     const [setup, setSetup] = useState("")
     const [note, setNote] = useState("")
+    const [letter, setLetter] = useState(false)
     const [sent, setSent] = useState<Sent[]>([])
     const [code, setCode] = useState("")
     const [status, setStatus] = useState("")
@@ -70,10 +71,10 @@ export function SendPage() {
             <form onSubmit={(e) => {
                 e.preventDefault()
                 void run(async () => {
-                    const { alerted } = await api({ action: "send", body: note }, await token())
+                    const { alerted } = await api({ action: "send", body: note, letter }, await token())
                     setNote("")
                     await load()
-                    setStatus(alerted ? "Sent, with an alert." : "Sent. No alert reached the phone; the note appears when the app is opened.")
+                    setStatus(letter ? "Saved. She sees it only after lighting the lamp on a tired night." : alerted ? "Sent, with an alert." : "Sent. No alert reached the phone; the note appears when the app is opened.")
                 })
             }}>
                 <h1>Send a note</h1>
@@ -81,7 +82,11 @@ export function SendPage() {
                     <span>Your note</span>
                     <textarea rows={4} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} required />
                 </label>
-                <button className="keep" disabled={busy}>Send</button>
+                <label className="toggle">
+                    A letter for a tired night
+                    <input type="checkbox" checked={letter} onChange={(e) => setLetter(e.target.checked)} />
+                </label>
+                <button className="keep" disabled={busy}>{letter ? "Save letter" : "Send"}</button>
                 <p className="status" role="status">{status}</p>
             </form>
             <section>
@@ -90,7 +95,7 @@ export function SendPage() {
                     {sent.map((n) => (
                         <li key={n.id} className="card">
                             <span className="words">{n.body}</span>
-                            <small>{new Date(n.created_at).toLocaleString()}, {n.alerted ? "alert sent" : "no alert"}</small>
+                            <small>{new Date(n.created_at).toLocaleString()}, {n.letter ? "tired-night letter" : n.alerted ? "alert sent" : "no alert"}</small>
                         </li>
                     ))}
                 </ul>
@@ -112,7 +117,7 @@ export function SendPage() {
                 <button className="chip" disabled={busy} onClick={() => void run(async () => setCode((await api({ action: "linkCode" }, await token())).code))}>
                     Make a one-time code
                 </button>
-                {code && <p><strong className="code">{code}</strong><br />Enter it under Settings in the app within 15 minutes.</p>}
+                {code && <p><strong className="code">{code}</strong><br />Use it in the app within 15 minutes.</p>}
                 <button className="quiet" onClick={() => void supabase.auth.signOut()}>Sign out</button>
             </section>
         </main>

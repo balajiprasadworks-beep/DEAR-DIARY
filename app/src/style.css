@@ -130,7 +130,7 @@ textarea::placeholder { color: #a892b6; }
 /* Card deck */
 .deck-screen { display: flex; flex-direction: column; gap: .7rem; }
 .petals { display: flex; justify-content: center; gap: .7rem; height: 24px; align-items: center; }
-.petals i { width: 11px; height: 19px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #d4608f; }
+.petals i { width: 11px; height: 19px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: linear-gradient(#fff3ee, #ee8fae 45%, #b0447f); box-shadow: 0 0 0 1px #fff; transform-origin: 50% 100%; }
 .stack { position: relative; overflow-x: clip; padding: 0 .5rem; }
 .stack::before { content: ""; position: absolute; inset: 22px 0 -2px 22px; border-radius: 2rem; background: rgb(255 255 255 / .6); }
 .deal { position: relative; }
@@ -219,3 +219,6 @@ h3 { font-size: .95rem; }
 .tell { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
 .tell a { display: inline-flex; align-items: center; text-decoration: none; color: #33174a; }
 .tell p { font-weight: 700; }
+.voice { display: flex; flex-direction: column; align-items: center; gap: .4rem; width: 100%; }
+.voice audio { width: 100%; max-width: 20rem; }
+.voice .recording { background: #c0392b; color: #fff; }

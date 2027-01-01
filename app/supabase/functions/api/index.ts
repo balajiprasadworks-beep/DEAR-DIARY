@@ -132,7 +132,9 @@ Deno.serve(async (req) => {
                 if (body.action === "send") {
                     const text = String(body.body ?? "").trim()
                     if (!text || text.length > 2000) return fail("Write a note of up to 2000 characters.")
-                    const note: any = await check(db.from("notes").insert({ body: text }).select().single())
+                    const note: any = await check(db.from("notes").insert({ body: text, letter: body.letter === true }).select().single())
+                    // A tired-night letter waits unannounced.
+                    if (note.letter) return reply({ alerted: false })
                     const device: any = await check(db.from("device").select("*").maybeSingle())
                     const alerted = await push(device, settings.vapid, device?.previews ? text.slice(0, 180) : "A note is waiting for you", "/?tab=Memories")
                     await check(db.from("notes").update({ alerted }).eq("id", note.id))
@@ -161,7 +163,7 @@ Deno.serve(async (req) => {
                     return reply({ sent })
                 }
                 if (body.action === "notes") {
-                    return reply({ notes: await check(db.from("notes").select("id, body, created_at").order("created_at", { ascending: false }).limit(200)) })
+                    return reply({ notes: await check(db.from("notes").select("id, body, created_at, letter").order("created_at", { ascending: false }).limit(200)) })
                 }
                 const s = body.settings ?? {}
                 await check(db.from("device").update({

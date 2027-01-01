@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react"
 import { api, ApiError } from "./api"
 import { slot } from "./profile"
 
-export type Note = { id: string; body: string; created_at: string }
+export type Note = { id: string; body: string; created_at: string; letter?: boolean }
 export type Link = { token: string; nudgeTime: string; nudgeOn: boolean; previews: boolean; recaps: boolean }
 
 const read = <T,>(key: string, fallback: T): T => {

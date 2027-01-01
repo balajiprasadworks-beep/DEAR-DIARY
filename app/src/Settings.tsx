@@ -6,6 +6,7 @@ import { CareSettings } from "./CareSettings"
 import { currentProfile, signOut } from "./profile"
 import { PersonaliseSettings } from "./PersonaliseSettings"
 import { WallpaperSettings } from "./WallpaperSettings"
+import { unpackVoices } from "./voice"
 import { backUp as saveCopy } from "./safety"
 import { merge, parse, removeChip, type ChipKind, type Journal } from "./journal"
 
@@ -22,7 +23,9 @@ export function Settings({ journal, save, link, wall, chooseWall }: Props) {
 
     const restore = async (file: File) => {
         try {
-            const ok = save(merge(journal, parse(await file.text())))
+            const backup = parse(await file.text())
+            const ok = save(merge(journal, backup))
+            if (ok) await unpackVoices((backup as Journal & { voices?: unknown }).voices).catch(() => {})
             setStatus(ok ? "Restored. Nothing on this phone was removed." : "Your phone could not save this. Free some space.")
         } catch {
             setStatus("That file is not a journal backup. Choose a file named journal-backup.")

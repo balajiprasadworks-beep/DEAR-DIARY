@@ -1,6 +1,8 @@
 import { motion } from "motion/react"
 import { useState } from "react"
 import { Bloom } from "./Bloom"
+import { visibleNotes } from "./letters"
+import { VoiceNote } from "./VoiceNote"
 import { Jar } from "./Jar"
 import { dayKey, fromKey, recaps, type Entry, type Journal } from "./journal"
 import type { Note } from "./link"
@@ -26,14 +28,16 @@ export function Memories({ journal, open, notes }: { journal: Journal; open: (da
                     <small>{[...e.who, ...e.what].join(", ")}</small>
                 </span>
             </button>
+            {e.voice && <VoiceNote date={e.date} playOnly />}
         </motion.li>
     )
 
-    const letters = notes.length > 0 && (
+    const shownNotes = visibleNotes(notes)
+    const letters = shownNotes.length > 0 && (
         <>
             <h2>Notes for you</h2>
             <ul className="cards">
-                {notes.map((n) => (
+                {shownNotes.map((n) => (
                     <li key={n.id} className="card note">
                         <span className="words">{n.body}</span>
                         <small>{new Date(n.created_at).toLocaleDateString(undefined, { day: "numeric", month: "long" })}</small>

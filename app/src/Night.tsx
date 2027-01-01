@@ -4,19 +4,21 @@ import { useEffect, useRef, useState } from "react"
 import { Bubble } from "./Bubble"
 import type { Entry } from "./journal"
 import type { Note } from "./link"
+import { chooseLetter, markOpened } from "./letters"
+import { VoiceNote } from "./VoiceNote"
 
 const HELPED = ["Chai ☕", "A bath 🛁", "Sleep 😴", "A song 🎵", "Nothing today"]
 
-type Props = { notes: Note[]; happy?: Entry; light: (helped?: string) => string | undefined; back: () => void; done: () => void }
+type Props = { date: string; onVoice: (has: boolean) => void; notes: Note[]; happy?: Entry; light: (helped?: string) => string | undefined; back: () => void; done: () => void }
 
 /** For tired and hard days: one thing to hold, then the app looks after her. */
-export function Night({ notes, happy, light, back, done }: Props) {
+export function Night({ date, onVoice, notes, happy, light, back, done }: Props) {
     const [helped, setHelped] = useState<string>()
     const [holding, setHolding] = useState(false)
     const [line, setLine] = useState<string>()
     const [failed, setFailed] = useState(false)
     const [showMemory, setShowMemory] = useState(false)
-    const [letter] = useState(() => notes[Math.floor(Math.random() * notes.length)])
+    const [letter] = useState(() => chooseLetter(notes))
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
     const lit = line !== undefined
 
@@ -25,7 +27,7 @@ export function Night({ notes, happy, light, back, done }: Props) {
         stop()
         const r = light(helped)
         if (r === undefined) setFailed(true)
-        else setLine(r)
+        else { setLine(r); if (letter) markOpened(letter.id) }
     }
     const start = () => {
         if (lit) return
@@ -52,6 +54,7 @@ export function Night({ notes, happy, light, back, done }: Props) {
                     <div className="chips">
                         {HELPED.map((h) => <button type="button" key={h} className="chip" aria-pressed={helped === h} onClick={() => setHelped(helped === h ? undefined : h)}>{h}</button>)}
                     </div>
+                    <VoiceNote date={date} onChange={onVoice} />
                     <button type="button" className="quiet" onClick={back}>Go back</button>
                 </>
             )}

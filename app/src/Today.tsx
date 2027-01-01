@@ -1,5 +1,5 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Floating } from "./Floating"
 import { addChip, addFeeling, allFeelings, arrange, choices, dayKey, fromKey, hide, isHard, nextDay, prompt, removeEntry, saveEntry, type Entry, type Journal, type Mood } from "./journal"
 import type { Note } from "./link"
@@ -7,6 +7,8 @@ import { Night } from "./Night"
 import { readPref, writePref } from "./prefs"
 import { reply } from "./replies"
 import { slot } from "./profile"
+import { VoiceNote } from "./VoiceNote"
+import { dropVoice, getVoice } from "./voice"
 import { SupportPopup } from "./SupportPopup"
 import { Weather } from "./Weather"
 
@@ -32,6 +34,9 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     const [text, setText] = useState(saved?.text ?? "")
     const [why, setWhy] = useState(saved?.why ?? "")
     const [status, setStatus] = useState("")
+    const [voice, setVoice] = useState(!!saved?.voice)
+    // A note recorded but not yet kept is still there when she comes back.
+    useEffect(() => { void getVoice(date).then((b) => setVoice(!!b)).catch(() => {}) }, [date])
     const [[step, dir], setStep] = useState([0, 1])
     const [arranging, setArranging] = useState(false)
     const [adding, setAdding] = useState(false)
@@ -70,13 +75,13 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     /** Saves the day and returns the reply for it. */
     const store = (entry: Entry, tired: boolean) => {
         if (!save(saveEntry(journal, entry))) return setStatus("Your phone could not save this. Free some space, then try again.")
-        const r = reply({ mood: entry.mood, who: entry.who, what: entry.what, text: `${entry.text} ${entry.why ?? ""}`, tired }, usedIds())
+        const r = reply({ mood: entry.mood, feeling: entry.feeling, who: entry.who, what: entry.what, text: `${entry.text} ${entry.why ?? ""}`, tired }, usedIds())
         if (r.support) setSupport(true)
         else try { localStorage.setItem(slot("replies"), JSON.stringify([r.id, ...usedIds()].slice(0, 60))) } catch { /* may repeat */ }
         return r
     }
     const entry = (m: Mood, more: Partial<Entry> = {}): Entry =>
-        ({ date, mood: m, feeling, who, what, text: text.trim(), why: why.trim() || undefined, updatedAt: Date.now(), ...more })
+        ({ date, mood: m, feeling, who, what, text: text.trim(), why: why.trim() || undefined, voice: voice || undefined, updatedAt: Date.now(), ...more })
 
     const keep = () => {
         if (!mood) return
@@ -185,6 +190,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                 <span>Why was it good?</span>
                 <textarea rows={2} placeholder="Only if you feel like it" value={why} onChange={(e) => setWhy(e.target.value)} />
             </label>
+            <VoiceNote date={date} onChange={setVoice} />
         </>,
         <>
             <div className="postcard" data-mood={mood}>
@@ -192,12 +198,14 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                 <h2>{fromKey(date).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</h2>
                 <p>{[feeling, ...who, ...what].filter(Boolean).join(" · ")}</p>
                 {text && <p className="words"><em>{text}</em></p>}
+                {voice && <p>🎙️ Voice note</p>}
             </div>
             <button type="button" className="keep" onClick={keep}>Keep it 🎉</button>
             {saved && (
                 <button type="button" className="quiet" onClick={() => {
                     if (!window.confirm("Delete this day's entry?")) return
                     save(removeEntry(journal, date))
+                    void dropVoice(date); setVoice(false)
                     setMood(undefined); setFeeling(undefined); setWho([]); setWhat([]); setText(""); setWhy(""); setStep([0, -1]); setStatus("Deleted.")
                 }}>Delete this entry</button>
             )}
@@ -207,7 +215,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
     return (
         <div className="deck-screen">
             <div className="petals" role="img" aria-label={`Card ${step + 1} of ${CARDS}`}>
-                {kinds.map((_, i) => <motion.i key={i} animate={{ scale: i <= step ? 1.25 : 0.8, opacity: i <= step ? 1 : 0.3 }} />)}
+                {kinds.map((_, i) => <motion.i key={i} animate={{ scale: i <= step ? 1.25 : 0.8, opacity: i <= step ? 1 : 0.3, rotate: (i - (CARDS - 1) / 2) * 16 }} />)}
             </div>
             <div className="stack">
                 <AnimatePresence mode="popLayout" initial={false} custom={dir}>
@@ -220,7 +228,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
                             className="qcard" data-card={kinds[step]} data-mood={mood} style={{ x, rotate: tilt }}
                             onPointerDown={(e) => {
                                 swiped.current = false
-                                if (arranging || (e.target as Element).closest("input, textarea")) return
+                                if (arranging || (e.target as Element).closest("input, textarea, audio")) return
                                 swipe.current = { x: e.clientX, y: e.clientY, on: false }
                             }}
                             onPointerMove={(e) => {
@@ -246,7 +254,7 @@ export function Today({ journal, save, date, setDate, notes, onKept }: Props) {
             </div>
             {night && (
                 <Night
-                    notes={notes} happy={happy[Math.floor(memory * happy.length)]} light={light}
+                    date={date} onVoice={setVoice} notes={notes} happy={happy[Math.floor(memory * happy.length)]} light={light}
                     back={() => setNight(false)}
                     done={() => { setNight(false); setStep([CARDS - 1, 1]) }}
                 />

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest"
 import { emptyJournal, MOODS } from "./journal"
-import { librarySize, reply, SUPPORT, type Day } from "./replies"
+import { allLines, librarySize, reply, SUPPORT, type Day } from "./replies"
 
 const day = (p: Partial<Day>): Day => ({ mood: "cloudy", who: [], what: [], text: "", ...p })
 
@@ -29,4 +29,11 @@ test("does not repeat a line while others remain", () => {
 test("uses the name on the chip", () => {
     expect(reply(day({ mood: "sunny", who: ["Umma"] }), [], () => 0).text).toContain("Umma")
 })
-test("size", () => { console.log("lines:", librarySize()) })
+test("a large library with no blank lines, and feeling words count", () => {
+    console.log("lines:", librarySize(), "unique:", new Set(allLines().flatMap(([, l]) => l)).size)
+    expect(librarySize()).toBeGreaterThan(900)
+    for (const [, lines] of allLines()) for (const l of lines) expect(l.trim().length).toBeGreaterThan(2)
+    expect(reply(day({ mood: "sunny", feeling: "Adipoli" })).id).toMatch(/^feel-Adipoli/)
+    expect(reply(day({ mood: "cloudy", text: "funeral today" })).id).toMatch(/^loss/)
+    expect(reply(day({ mood: "sunny", text: "my grandfather passed away" })).id).toBe("mixed.0")
+})

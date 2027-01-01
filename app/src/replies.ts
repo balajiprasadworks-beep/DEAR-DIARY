@@ -1,9 +1,10 @@
 // Built-in replies for Dear Diary. Runs on the phone: no network, no AI, nothing stored but ids of lines used.
-import type { Mood } from "./journal"
+import { FEELINGS, type Mood } from "./journal"
+import { FEELING, MORE_GENERAL, MORE_SITUATIONS, MORE_TIRED, MORE_WHAT, MORE_WHO } from "./replies.more"
 
 export type Tone = "good" | "okay" | "hard"
 type Lines = Record<Tone, string[]>
-export type Day = { mood: Mood; who: string[]; what: string[]; text: string; tired?: boolean }
+export type Day = { mood: Mood; who: string[]; what: string[]; text: string; tired?: boolean; feeling?: string }
 export type Reply = { text: string; support: boolean }
 
 const toneOf = (d: Day): Tone => d.mood === "sunny" || d.mood === "fair" ? "good" : d.mood === "cloudy" ? "okay" : "hard"
@@ -106,12 +107,25 @@ const GENERAL = L("Saved. A good one to come back to.|That's a day worth keeping
 
 const TIRED = ["Your lamp is lit. Rest now.", "Showing up tired still counts.", "That's all for today. Sleep gently.", "No words needed. Goodnight."]
 
+// Fold in the larger library. An empty string means no lines for that tone.
+const TONES = ["good", "okay", "hard"] as const
+const fold = (into: Lines, more: [string, string, string]) => TONES.forEach((t, i) => more[i] && into[t].push(...more[i].split("|")))
+for (const [k, v] of Object.entries(MORE_WHO)) fold(WHO[k], v)
+for (const [k, v] of Object.entries(MORE_WHAT)) fold(WHAT[k], v)
+fold(GENERAL, MORE_GENERAL)
+TIRED.push(...MORE_TIRED)
+for (const m of MORE_SITUATIONS) {
+    const lines: Lines = { good: [], okay: [], hard: [] }
+    fold(lines, m.lines)
+    SITUATIONS.push({ id: m.id, match: m.match, lines })
+}
+
 // Fixed support message. Never rotated, never mixed with cheerful lines.
 export const SUPPORT = "It sounds like things may be very painful right now, and you deserve real support. Please reach someone you trust now. You can call Tele-MANAS on 14416, free, day or night. If you are in immediate danger, call 112."
 
 // A safety net only: it will miss things and sometimes fire when it need not.
 const RISK = /\b(suicid\w*|kill (myself|me)|end (my|this) life|want(ed)? to die|wanna die|don'?t want to (live|be here|wake up)|better off dead|hurt(ing)? myself|self[- ]?harm\w*|cut(ting)? myself|no reason to live|can'?t go on|marikk?ann?am|chaav\w*nam|saaganum|sethuralam)\b/
-const NEGATIVE = /\b(not|no|never|didn'?t|can'?t|couldn'?t|bad|sad|cry|cried|hate|worst|lost|hurt|alone|lonely|worried|scared|anxious|failed|died|death|hospital)\b/
+const NEGATIVE = /\b(not|no|never|didn'?t|can'?t|couldn'?t|bad|sad|cry|cried|hate|worst|lost|hurt|alone|lonely|worried|scared|anxious|failed|died|death|hospital|funeral|passed away)\b/
 
 const ALIAS: Record<string, string> = { Umma: "Amma", Uppa: "Achan" }
 
@@ -133,6 +147,8 @@ export function reply(day: Day, used: string[] = [], random = Math.random): Repl
         // Most specific first: what she typed, then what she tapped, then the mood alone.
         for (const s of SITUATIONS) if (s.match.test(text)) add(s.id, s.lines[tone])
         if (!fresh().length) {
+            const known = FEELINGS.find((f) => f.name === day.feeling)
+            if (known && toneOf({ ...day, mood: known.mood }) === tone) add(`feel-${known.name}`, FEELING[known.name]?.split("|"))
             for (const c of day.what) add(c, WHAT[c]?.[tone])
             for (const c of day.who) { const k = ALIAS[c] ?? c; add(k, WHO[k]?.[tone], c) }
         }
@@ -144,6 +160,19 @@ export function reply(day: Day, used: string[] = [], random = Math.random): Repl
     return { ...pick, support: false }
 }
 
-export const librarySize = () =>
-    [...Object.values(WHO), ...Object.values(WHAT), GENERAL, ...SITUATIONS.map((s) => s.lines)]
-        .flatMap((l) => Object.values(l)).flat().length + TIRED.length + 2
+export const librarySize = () => allLines().reduce((n, [, lines]) => n + lines.length, 0)
+
+/** Every line, grouped, for reading through. */
+export function allLines(): [string, string[]][] {
+    const by = (label: string, l: Partial<Lines>) => TONES.flatMap((t) => (l[t]?.length ? [[`${label}, ${t} day`, l[t]!] as [string, string[]]] : []))
+    return [
+        ...Object.entries(FEELING).map(([k, v]) => [`Feeling: ${k}`, v.split("|")] as [string, string[]]),
+        ...SITUATIONS.flatMap((s) => by(`She typed about: ${s.id}`, s.lines)),
+        ...Object.entries(WHO).flatMap(([k, v]) => by(`Person: ${k}`, v)),
+        ...Object.entries(WHAT).flatMap(([k, v]) => by(`Topic: ${k}`, v)),
+        ...by("When nothing else fits", GENERAL),
+        ["Tired night", TIRED],
+        ["Good mood but troubled words", ["Saved. There seems to be more than one feeling in today, and that's fine."]],
+        ["Words suggesting danger (fixed)", [SUPPORT]],
+    ]
+}
