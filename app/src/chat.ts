@@ -7,7 +7,7 @@ import { currentProfile, loginEmail, slot } from "./profile"
 
 export type Message = { id: string; body: string; created_at: string; mine: boolean; letter: boolean }
 export type SharedDay = Pick<Entry, "date" | "mood" | "feeling" | "who" | "what" | "text" | "why">
-type List = { joined: boolean; partner?: string | null; messages: Message[]; letters: Message[] }
+type List = { joined: boolean; kept?: boolean; partner?: string | null; messages: Message[]; letters: Message[] }
 
 const EMPTY: List = { joined: false, messages: [], letters: [] }
 const read = <T,>(key: string, fallback: T): T => {
@@ -24,6 +24,24 @@ export const sendToChat = (body: string, letter = false) => {
 }
 
 const auth = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: "diary-chat" } }).auth
+
+/** Proves this is the signed-in diary's owner. The password is not kept. */
+const ownerToken = async (password: string) => {
+    const email = loginEmail(myName())
+    const signIn = email ? await auth.signInWithPassword({ email, password }) : undefined
+    if (!signIn || signIn.error || signIn.data.user.id !== currentProfile()) throw new Error("That username and password do not match this diary.")
+    return signIn.data.session.access_token
+}
+
+/** Brings the account's chat to this browser, or ties this browser's chat to the account. */
+export async function restoreChat(accessToken: string) {
+    const { token } = await api<{ token: string | null }>({ action: "chatRestore", token: chatToken() || undefined }, accessToken)
+    if (token && token !== chatToken()) {
+        localStorage.setItem(slot("chat"), JSON.stringify(token))
+        localStorage.removeItem(slot("shared"))
+    }
+    return !!token
+}
 
 export function useChat(open: boolean) {
     const [token, setToken] = useState(chatToken)
@@ -79,17 +97,24 @@ export function useChat(open: boolean) {
     // A phone can renew its push address, so send it again on each launch.
     useEffect(() => { if (token) void alerts().catch(() => {}) }, [token])
 
-    /** Makes a code. The first time, the password shows this really is a diary owner. */
-    const createCode = async (password?: string) => {
+    // Proof of account from the password step. Held in memory only.
+    const owner = useRef<string>(undefined)
+    const [proven, setProven] = useState(false)
+    /** The one password step: brings this account's chat here, or readies a code. */
+    const link = async (password: string) => {
+        owner.current = await ownerToken(password)
+        setProven(true)
+        const found = await restoreChat(owner.current)
+        if (found) { setToken(chatToken()); await refresh() }
+        return found
+    }
+    const createCode = async () => {
         if (token) return (await api<{ code: string }>({ action: "chatCode", token })).code
-        const email = loginEmail(myName())
-        const signIn = email ? await auth.signInWithPassword({ email, password: password ?? "" }) : undefined
-        if (!signIn || signIn.error || signIn.data.user.id !== currentProfile()) throw new Error("That username and password do not match this diary.")
-        const made = await api<{ token: string; code: string }>({ action: "chatStart", name: myName() }, signIn.data.session.access_token)
+        const made = await api<{ token: string; code: string }>({ action: "chatStart", name: myName() }, owner.current)
         keep(made.token)
         return made.code
     }
-    const join = async (code: string) => keep((await api<{ token: string }>({ action: "chatJoin", code, name: myName() })).token)
+    const join = async (code: string) => keep((await api<{ token: string }>({ action: "chatJoin", code, name: myName() }, owner.current)).token)
     const send = async (body: string, letter: boolean) => {
         const result = await sendToChat(body, letter)
         await refresh()
@@ -98,7 +123,7 @@ export function useChat(open: boolean) {
 
     const diary = useCallback(async () => (await api<{ days: SharedDay[] }>({ action: "chatDiary", token: chatToken() })).days, [])
 
-    return { connected: !!token, ...list, refresh, diary, createCode, join, send, alerts, forget }
+    return { connected: !!token, ...list, refresh, diary, createCode, join, link, proven, send, alerts, forget }
 }
 export type ChatState = ReturnType<typeof useChat>
 

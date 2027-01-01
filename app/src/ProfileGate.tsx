@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js"
 import { useEffect, useState, type ReactNode } from "react"
+import { restoreChat } from "./chat"
 import { api, SUPABASE_KEY, SUPABASE_URL } from "./api"
 import { currentProfile, loginEmail, signedIn, slot } from "./profile"
 
@@ -38,6 +39,8 @@ function SignIn() {
             // Shown in Settings, so a forgotten username can be read off the phone.
             localStorage.setItem(slot("username"), username.trim().toLowerCase())
             if (made?.token) localStorage.setItem(slot("link"), JSON.stringify({ token: made.token, nudgeTime: "21:00", nudgeOn: true, previews: false, recaps: true }))
+            // The chat follows the account to whichever browser she signs in on.
+            await restoreChat(data.session.access_token).catch(() => {})
             location.reload()
         } catch (e) {
             const message = e instanceof Error ? e.message : "Something went wrong."

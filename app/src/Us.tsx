@@ -32,34 +32,46 @@ export function Us({ chat }: { chat: ChatState }) {
         try { await job() } catch (e) { setStatus(e instanceof Error ? e.message : "Something went wrong.") }
         setBusy(false)
     }
-    const create = () => run(async () => {
-        if (!saved) setMyName(name)
-        setCode(await chat.createCode(password))
-        setPassword("")
-    })
+    const prove = (
+        <form className="panel" onSubmit={(e) => {
+            e.preventDefault()
+            void run(async () => {
+                if (!saved) setMyName(name)
+                const found = await chat.link(password)
+                setPassword("")
+                if (!found) setStatus("Now make a code, or enter theirs. Only this once.")
+            })
+        }}>
+            <h2>{chat.joined ? "Keep us linked for good" : "First, it's you"}</h2>
+            {!saved && <label className="field">Your username<input type="text" value={name} onChange={(e) => setName(e.target.value)} autoCapitalize="none" autoCorrect="off" autoComplete="username" required /></label>}
+            <label className="field">Your diary password, just this once<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
+            <button className="keep" disabled={busy}>Link this diary</button>
+        </form>
+    )
+    const showCode = code && <p><strong className="code">{code}</strong><br />Tell them to enter it under Join with a code. It works for 15 minutes.</p>
+    const create = () => run(async () => setCode(await chat.createCode()))
     useEffect(() => { if (chat.joined) setCode("") }, [chat.joined])
     const last = chat.messages.at(-1)?.id
     useEffect(() => { end.current?.scrollIntoView({ block: "end" }) }, [last])
-
-    const showCode = code && <p><strong className="code">{code}</strong><br />Tell them to enter it under Join with a code. It works for 15 minutes.</p>
 
     if (!chat.joined)
         return (
             <>
                 <h1>Us</h1>
-                <form className="panel" onSubmit={(e) => { e.preventDefault(); void create() }}>
-                    <h2>Create a code</h2>
-                    {!chat.connected && !saved && <label className="field">Your username<input type="text" value={name} onChange={(e) => setName(e.target.value)} autoCapitalize="none" autoCorrect="off" autoComplete="username" required /></label>}
-                    {!chat.connected && <label className="field">Your diary password, just this once<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>}
-                    <button className="keep" disabled={busy}>{chat.connected ? "Make a new code" : "Create code"}</button>
-                    {showCode}
-                </form>
-                <form className="panel" onSubmit={(e) => { e.preventDefault(); void run(() => { if (!saved) setMyName(name); return chat.join(typed) }) }}>
-                    <h2>Join with a code</h2>
-                    {!saved && <label className="field">Your name<input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required /></label>}
-                    <label className="field">Their code<input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" required /></label>
-                    <button className="keep" disabled={busy}>Join</button>
-                </form>
+                {!chat.connected && !chat.proven ? prove : (
+                    <>
+                        <form className="panel" onSubmit={(e) => { e.preventDefault(); void create() }}>
+                            <h2>Create a code</h2>
+                            <button className="keep" disabled={busy}>{chat.connected ? "Make a new code" : "Create code"}</button>
+                            {showCode}
+                        </form>
+                        <form className="panel" onSubmit={(e) => { e.preventDefault(); void run(() => chat.join(typed)) }}>
+                            <h2>Join with a code</h2>
+                            <label className="field">Their code<input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" required /></label>
+                            <button className="keep" disabled={busy}>Join</button>
+                        </form>
+                    </>
+                )}
                 <p className="status" role="status">{status}</p>
             </>
         )
@@ -94,6 +106,7 @@ export function Us({ chat }: { chat: ChatState }) {
                 <span className="face" aria-hidden="true">{partner[0].toUpperCase()}</span>
                 <span><strong>{partner}</strong><small>Tap to read their diary ›</small></span>
             </button>
+            {chat.kept === false && prove}
             {!named && (
                 <form className="composer" onSubmit={(e) => { e.preventDefault(); setMyName(name); setNamed(true); void chat.refresh() }}>
                     <input type="text" aria-label="Your name" placeholder="Your name, for them to see" value={name} onChange={(e) => setName(e.target.value)} required />

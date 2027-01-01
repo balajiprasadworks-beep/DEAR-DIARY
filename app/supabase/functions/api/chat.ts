@@ -18,8 +18,35 @@ const no = (error: string, status = 400): Reply => ({ body: { error }, status })
 
 export async function chat(body: any, t: Tools): Promise<Reply> {
     const { db, check } = t
-    const byToken = async (token: unknown): Promise<any> =>
-        token ? await check(db.from("chat_member").select("*").eq("token_hash", await t.hash(String(token))).maybeSingle()) : null
+    const byToken = async (token: unknown): Promise<any> => {
+        if (!token) return null
+        const row: any = await check(db.from("chat_token").select("*").eq("token_hash", await t.hash(String(token))).maybeSingle())
+        return row ? await check(db.from("chat_member").select("*").eq("id", row.member).maybeSingle()) : null
+    }
+    const byUser = async (user_id: string | null): Promise<any> =>
+        user_id ? await check(db.from("chat_member").select("*").eq("user_id", user_id).maybeSingle()) : null
+    /** Each browser gets its own token; earlier ones keep working. */
+    const issue = async (member: any) => {
+        const token = t.newToken()
+        await check(db.from("chat_token").insert({ token_hash: await t.hash(token), member: member.id }))
+        return token
+    }
+    const add = async (row: Record<string, unknown>) => {
+        const token = t.newToken()
+        const token_hash = await t.hash(token)
+        const member: any = await check(db.from("chat_member").insert({ ...row, token_hash, name: cleanName(body.name) }).select().single())
+        await check(db.from("chat_token").insert({ token_hash, member: member.id }))
+        return { member, token }
+    }
+    const membersOf = async (pair: string): Promise<any[]> => await check(db.from("chat_member").select("*").eq("pair", pair))
+    /** A code-maker nobody joined has nothing to keep. */
+    const dropIfAlone = async (member: any) => {
+        if ((await membersOf(member.pair)).length > 1) return false
+        await check(db.from("chat_token").delete().eq("member", member.id))
+        await check(db.from("chat_code").delete().eq("pair", member.pair))
+        await check(db.from("chat_member").delete().eq("id", member.id))
+        return true
+    }
     const codeFor = async (member: any) => {
         const code = t.newCode()
         await check(db.from("chat_code").delete().eq("pair", member.pair))
@@ -31,14 +58,10 @@ export async function chat(body: any, t: Tools): Promise<Reply> {
     if (body.action === "chatStart") {
         const user_id = await t.userId()
         if (!user_id) return no("That password does not match this diary.", 401)
-        const token = t.newToken()
-        const token_hash = await t.hash(token)
-        let member: any = await check(db.from("chat_member").select("*").eq("user_id", user_id).maybeSingle())
-        if (member) {
-            await check(db.from("chat_member").update({ token_hash, subscription: null }).eq("id", member.id))
-            // A fresh phone shares again only what is still switched on there.
-            await check(db.from("chat_entry").delete().eq("sender", member.id))
-        } else member = await check(db.from("chat_member").insert({ pair: crypto.randomUUID(), user_id, token_hash, name: cleanName(body.name) }).select().single())
+        let member = await byUser(user_id)
+        let token: string
+        if (member) token = await issue(member)
+        else ({ member, token } = await add({ pair: crypto.randomUUID(), user_id }))
         return { body: { token, code: await codeFor(member) } }
     }
 
@@ -47,16 +70,33 @@ export async function chat(body: any, t: Tools): Promise<Reply> {
         const used: any = await check(db.from("chat_code").delete().eq("code_hash", await t.hash(typed)).gt("expires_at", new Date().toISOString()).select())
         if (!used?.length) return no("That code is wrong or has expired. Ask for a new one.", 403)
         const { pair, maker } = used[0]
-        const token = t.newToken()
-        const token_hash = await t.hash(token)
+        const user_id = await t.userId()
+        const mine = await byUser(user_id)
+        if (mine?.id === maker) return no("That is your own code. Enter it on their phone.", 409)
+        if (mine && mine.pair !== pair && !(await dropIfAlone(mine))) return no("This diary is already linked to someone.", 409)
         // A chat holds two. Joining again (new phone, reinstall) takes over the second place and keeps the words.
-        const members: any[] = await check(db.from("chat_member").select("*").eq("pair", pair))
-        const other = members.find((m) => m.id !== maker)
-        if (other) {
-            await check(db.from("chat_member").update({ token_hash, subscription: null }).eq("id", other.id))
-            await check(db.from("chat_entry").delete().eq("sender", other.id))
-        } else await check(db.from("chat_member").insert({ pair, token_hash, name: cleanName(body.name) }))
-        return { body: { token } }
+        const other = (await membersOf(pair)).find((m) => m.id !== maker)
+        if (!other) return { body: { token: (await add({ pair, user_id })).token } }
+        if (user_id && other.user_id === user_id) return { body: { token: await issue(other) } }
+        // Somebody new in that place: the old links stop working.
+        await check(db.from("chat_token").delete().eq("member", other.id))
+        await check(db.from("chat_entry").delete().eq("sender", other.id))
+        await check(db.from("chat_member").update({ user_id, subscription: null }).eq("id", other.id))
+        return { body: { token: await issue(other) } }
+    }
+
+    // Signing in brings the chat with it, so no new code is needed.
+    if (body.action === "chatRestore") {
+        const user_id = await t.userId()
+        if (!user_id) return no("That password does not match this diary.", 401)
+        const held = await byToken(body.token)
+        const mine = await byUser(user_id)
+        if (held?.user_id === user_id) return { body: { token: body.token } }
+        if (held && !held.user_id && (!mine || await dropIfAlone(mine))) {
+            await check(db.from("chat_member").update({ user_id }).eq("id", held.id))
+            return { body: { token: body.token } }
+        }
+        return { body: { token: mine ? await issue(mine) : null } }
     }
 
     const me = await byToken(body.token)
@@ -91,6 +131,7 @@ export async function chat(body: any, t: Tools): Promise<Reply> {
             return {
                 body: {
                     joined: !!other,
+                    kept: !!me.user_id,
                     partner: other?.name ?? null,
                     // A letter for a tired night stays out of the other person's chat until the lamp is lit.
                     messages: rows.filter((m) => !m.letter || m.sender === me.id).reverse().map(out),
