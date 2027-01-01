@@ -3,5 +3,6 @@
   "version": "0.1.0",
   "description": "Unofficial helper for writing and reviewing Motion animations in React, Vue and JavaScript.",
   "author": { "name": "balajiprasadworks-beep" },
+  "license": "MIT",
   "keywords": ["motion", "framer-motion", "animation", "react", "vue"]
 }
