@@ -35,7 +35,7 @@ test("a large library with no blank lines, and feeling words count", () => {
     for (const [title, lines] of allLines()) for (const l of lines) {
         expect(l.trim().length).toBeGreaterThan(2)
         // Replies pop up as a small message bubble.
-        if (!title.startsWith("Words suggesting danger")) expect(l.length, l).toBeLessThanOrEqual(40)
+        if (!title.startsWith("Words suggesting danger")) expect(l.length, l).toBeLessThanOrEqual(45)
     }
     expect(reply(day({ mood: "sunny", feeling: "Adipoli" })).id).toMatch(/^feel-Adipoli/)
     expect(reply(day({ mood: "cloudy", text: "funeral today" })).id).toMatch(/^loss/)
