@@ -14,6 +14,8 @@ import { backUp, backupDue, readLock } from "./safety"
 import { Settings } from "./Settings"
 import { readPref, writePref } from "./prefs"
 import { useJournal } from "./store"
+import { useChat } from "./chat"
+import { Us } from "./Us"
 import { findWallpaper } from "./wallpaper"
 import { Today } from "./Today"
 
@@ -21,6 +23,7 @@ const ICONS = {
     Today: "M12 20C7 16 4 13 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.500C20 13 17 16 12 20Z",
     Calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5",
     Memories: "M12 3l2.300 5.700L20 11l-5.700 2.300L12 19l-2.300-5.700L4 11l5.700-2.300ZM19 17v4M17 19h4",
+    Us: "M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5ZM9 11h.01M13 11h.01M17 11h.01",
     Settings: "M4 7h16M4 17h16M9 4v6M15 14v6",
 }
 type Tab = keyof typeof ICONS
@@ -55,6 +58,10 @@ export function App() {
     const first = Object.keys(journal.entries).sort()[0]
     const linked = useLink(first ? Number(first.slice(8)) : null)
 
+    const chat = useChat(tab === "Us" && !locked)
+    // Their tired-night letters join the ones the lamp can open.
+    const notes = [...chat.letters, ...linked.notes]
+
     useEffect(() => { window.scrollTo(0, 0) }, [tab, date])
 
     const open = (d: string) => { setDate(d); setTab("Today") }
@@ -85,9 +92,10 @@ export function App() {
                         </button>
                     )}
                     <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
-                        {tab === "Today" && <Today key={date} journal={journal} save={save} date={date} setDate={setDate} notes={linked.notes} onKept={setCelebrating} />}
+                        {tab === "Today" && <Today key={date} journal={journal} save={save} date={date} setDate={setDate} notes={notes} onKept={setCelebrating} />}
                         {tab === "Calendar" && <Calendar journal={journal} open={open} />}
                         {tab === "Memories" && <Memories journal={journal} open={open} notes={linked.notes} />}
+                        {tab === "Us" && <Us chat={chat} />}
                         {tab === "Settings" && <Settings journal={journal} save={save} link={linked} wall={wall} chooseWall={chooseWall} />}
                     </motion.div>
                 </main>

@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2"
 import webpush from "npm:web-push@3.6.7"
 import { due, indiaNow } from "./schedule.ts"
 import { telegram } from "./telegram.ts"
+import { chat } from "./chat.ts"
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -141,6 +142,35 @@ Deno.serve(async (req) => {
                     return reply({ alerted })
                 }
                 return reply({ notes: await check(db.from("notes").select("*").order("created_at", { ascending: false }).limit(20)) })
+            }
+
+            case "chatStart":
+            case "chatJoin":
+            case "chatCode":
+            case "chatAlerts":
+            case "chatList":
+            case "chatSend": {
+                const out = await chat(body, {
+                    db, check, hash, newCode: linkCode,
+                    newToken: () => hex(crypto.getRandomValues(new Uint8Array(32))),
+                    userId: async () => {
+                        const jwt = req.headers.get("authorization")?.replace(/^Bearer /, "") ?? ""
+                        return (await db.auth.getUser(jwt)).data.user?.id ?? null
+                    },
+                    send: async (subscription) => {
+                        try {
+                            await webpush.sendNotification(subscription as any, JSON.stringify({ title: "A little message is waiting for you", url: "/?tab=Us" }), {
+                                vapidDetails: { subject: "https://supabase.com", ...settings.vapid },
+                                TTL: 24 * 3600,
+                            })
+                            return "sent"
+                        } catch (e: any) {
+                            console.error("push failed", e.statusCode)
+                            return e.statusCode === 404 || e.statusCode === 410 ? "gone" : "failed"
+                        }
+                    },
+                })
+                return reply(out.body, out.status)
             }
 
             case "alert":
