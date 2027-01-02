@@ -3,7 +3,7 @@ import { chat } from "./chat"
 
 /** Just enough of the database client for chat.ts. */
 function fakeDb() {
-    const tables: Record<string, any[]> = { chat_member: [], chat_code: [], chat_message: [], chat_entry: [] }
+    const tables: Record<string, any[]> = { chat_member: [], chat_code: [], chat_message: [], chat_entry: [], chat_token: [] }
     let n = 0
     const from = (name: string) => {
         const where: ((r: any) => boolean)[] = []
@@ -118,5 +118,68 @@ describe("chat", () => {
         const { code } = await s.call({ action: "chatCode", token: s.him })
         await s.call({ action: "chatJoin", code })
         expect((await s.call({ action: "chatDiary", token: s.him })).days).toEqual([])
+    })
+    it("signing in on another browser brings the chat back, and the first one stays linked", async () => {
+        const s = server()
+        const him = await s.call({ action: "chatStart" }, "him")
+        const her = await s.call({ action: "chatJoin", code: him.code }, "her")
+        await s.call({ action: "chatSend", token: her.token, body: "hi" })
+        for (const [user, first] of [["him", him.token], ["her", her.token]]) {
+            const again = await s.call({ action: "chatRestore" }, user)
+            expect(again.token).toBeTruthy()
+            expect((await s.call({ action: "chatList", token: again.token })).messages).toHaveLength(1)
+            expect((await s.call({ action: "chatList", token: first })).status).toBe(200)
+        }
+    })
+    it("making a code again from another browser does not unlink the first", async () => {
+        const s = server()
+        const first = await s.call({ action: "chatStart" }, "him")
+        await s.call({ action: "chatStart" }, "him")
+        expect((await s.call({ action: "chatList", token: first.token })).status).toBe(200)
+    })
+    it("a phone joined without an account is kept once it proves one", async () => {
+        const s = await joined()
+        expect((await s.call({ action: "chatList", token: s.her })).kept).toBe(false)
+        expect((await s.call({ action: "chatRestore", token: s.her }, "her")).token).toBe(s.her)
+        expect((await s.call({ action: "chatList", token: s.her })).kept).toBe(true)
+        const again = await s.call({ action: "chatRestore" }, "her")
+        expect((await s.call({ action: "chatList", token: again.token })).joined).toBe(true)
+    })
+    it("keeping a link drops the account's own unused code-maker", async () => {
+        const s = await joined()
+        const solo = await s.call({ action: "chatStart" }, "her")
+        await s.call({ action: "chatRestore", token: s.her }, "her")
+        expect((await s.call({ action: "chatList", token: solo.token })).status).toBe(401)
+        const again = await s.call({ action: "chatRestore" }, "her")
+        expect((await s.call({ action: "chatList", token: again.token })).joined).toBe(true)
+    })
+    it("restores nothing for a stranger or an account without a chat", async () => {
+        const s = await joined()
+        expect((await s.call({ action: "chatRestore" })).status).toBe(401)
+        expect((await s.call({ action: "chatRestore" }, "someone")).token).toBe(null)
+    })
+    it("someone else joining in her place shuts the old links out", async () => {
+        const s = await joined()
+        await s.call({ action: "chatRestore", token: s.her }, "her")
+        const second = await s.call({ action: "chatRestore" }, "her")
+        const { code } = await s.call({ action: "chatCode", token: s.him })
+        await s.call({ action: "chatJoin", code }, "her-new")
+        expect((await s.call({ action: "chatList", token: s.her })).status).toBe(401)
+        expect((await s.call({ action: "chatList", token: second.token })).status).toBe(401)
+        expect((await s.call({ action: "chatRestore" }, "her")).token).toBe(null)
+    })
+    it("joining with an account that only made an unused code moves it over", async () => {
+        const s = server()
+        await s.call({ action: "chatStart" }, "her")
+        const him = await s.call({ action: "chatStart" }, "him")
+        const her = await s.call({ action: "chatJoin", code: him.code }, "her")
+        const again = await s.call({ action: "chatRestore" }, "her")
+        expect((await s.call({ action: "chatList", token: again.token })).joined).toBe(true)
+        expect((await s.call({ action: "chatList", token: her.token })).joined).toBe(true)
+    })
+    it("refuses your own code", async () => {
+        const s = server()
+        const him = await s.call({ action: "chatStart" }, "him")
+        expect((await s.call({ action: "chatJoin", code: him.code }, "him")).status).toBe(409)
     })
 })

@@ -1,10 +1,8 @@
-import { createClient } from "@supabase/supabase-js"
 import { useState } from "react"
-import { SUPABASE_KEY, SUPABASE_URL } from "./api"
+import { api, ApiError } from "./api"
 import { currentProfile, loginEmail, slot } from "./profile"
 
 // Nothing is stored on the phone: she proves the old password, then sets the new one.
-const auth = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: "diary-password" } }).auth
 
 export function PasswordSettings() {
     const saved = localStorage.getItem(slot("username")) ?? ""
@@ -19,18 +17,24 @@ export function PasswordSettings() {
         if (next.length < 10) return setStatus("Use at least 10 characters for the new password.")
         if (next !== again) return setStatus("The two new passwords do not match.")
         setBusy(true); setStatus("")
+        let token = ""
         try {
             const email = loginEmail(username)
-            const signIn = email ? await auth.signInWithPassword({ email, password: old }) : undefined
+            const signIn = email ? await api<{ token: string; userId: string }>({ action: "signIn", email, password: old }) : undefined
+            token = signIn?.token ?? ""
             // The username must be the profile that is open, never another one.
-            if (!signIn || signIn.error || signIn.data.user.id !== currentProfile()) return setStatus("That username and password do not match this diary.")
-            const { error } = await auth.updateUser({ password: next })
-            if (error) return setStatus(/different/i.test(error.message) ? "Choose a password you are not using now." : "Password not changed. Try again.")
+            if (!signIn || signIn.userId !== currentProfile()) return setStatus("That username and password do not match this diary.")
+            await api({ action: "changePassword", password: next }, token)
             setOld(""); setNext(""); setAgain("")
             setStatus("Password changed.")
-        } catch {
-            setStatus("Password not changed. Check your internet and try again.")
+        } catch (e) {
+            const message = e instanceof ApiError ? e.message : ""
+            setStatus(/different/i.test(message) ? "Choose a password you are not using now."
+                : /invalid login/i.test(message) ? "That username and password do not match this diary."
+                : /too many/i.test(message) ? message
+                : "Password not changed. Check your internet and try again.")
         } finally {
+            if (token) void api({ action: "signOut" }, token).catch(() => {})
             setBusy(false)
         }
     }

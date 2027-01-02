@@ -1,6 +1,5 @@
-export const SUPABASE_URL = "https://cfzpeywwtfoguojmihet.supabase.co"
-// Publishable key: safe to ship. The tables cannot be read with it.
-export const SUPABASE_KEY = "sb_publishable_2QNJkaY7SW1SeWOys7facg_wVmBZOyb"
+// The Cloudflare Worker. Nothing secret is needed to call it.
+export const API_URL: string = import.meta.env.VITE_API_URL ?? ""
 
 export class ApiError extends Error {
     constructor(message: string, public status: number) { super(message) }
@@ -9,9 +8,9 @@ export class ApiError extends Error {
 export async function api<T = any>(body: Record<string, unknown>, accessToken?: string): Promise<T> {
     let res: Response
     try {
-        res = await fetch(`${SUPABASE_URL}/functions/v1/api`, {
+        res = await fetch(API_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, ...(accessToken && { Authorization: `Bearer ${accessToken}` }) },
+            headers: { "Content-Type": "application/json", ...(accessToken && { Authorization: `Bearer ${accessToken}` }) },
             body: JSON.stringify(body),
         })
     } catch {

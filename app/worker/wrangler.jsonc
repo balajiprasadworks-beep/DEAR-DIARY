@@ -1,0 +1,13 @@
+{
+    "$schema": "../node_modules/wrangler/config-schema.json",
+    "name": "dear-diary",
+    "main": "index.ts",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": ["nodejs_compat"],
+    "d1_databases": [{ "binding": "DB", "database_name": "dear-diary", "database_id": "00000000-0000-0000-0000-000000000000" }],
+    "durable_objects": { "bindings": [{ "name": "PASSWORDS", "class_name": "Passwords" }] },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Passwords"] }],
+    "triggers": { "crons": ["*/5 * * * *"] },
+    "vars": { "APP_URL": "https://dear-diary.vercel.app" },
+    "observability": { "enabled": true }
+}
