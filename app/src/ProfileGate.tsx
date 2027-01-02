@@ -1,11 +1,9 @@
-import { createClient } from "@supabase/supabase-js"
 import { useEffect, useState, type ReactNode } from "react"
 import { restoreChat } from "./chat"
-import { api, SUPABASE_KEY, SUPABASE_URL } from "./api"
+import { api, ApiError } from "./api"
 import { currentProfile, loginEmail, signedIn, slot } from "./profile"
 
 // No session is kept: signing in only proves who she is, so the diary still opens offline.
-const auth = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: "diary-auth" } }).auth
 
 /** Asks for a sign-in once the server offers profiles. Until then the diary opens as before. */
 export function ProfileGate({ children }: { children: ReactNode }) {
@@ -33,14 +31,15 @@ function SignIn() {
             const email = loginEmail(username)
             if (!email) throw new Error("Use 3 to 30 letters or numbers for the username, with no spaces.")
             const made = fresh ? await api<{ token?: string }>({ action: "register", code, email, password }) : undefined
-            const { data, error } = await auth.signInWithPassword({ email, password })
-            if (error) throw new Error("That username and password do not match.")
-            signedIn(data.user.id)
+            const session = await api<{ token: string; userId: string }>({ action: "signIn", email, password })
+                .catch((e) => { throw e instanceof ApiError && e.status === 400 ? new Error("That username and password do not match.") : e })
+            signedIn(session.userId)
             // Shown in Settings, so a forgotten username can be read off the phone.
             localStorage.setItem(slot("username"), username.trim().toLowerCase())
             if (made?.token) localStorage.setItem(slot("link"), JSON.stringify({ token: made.token, nudgeTime: "21:00", nudgeOn: true, previews: false, recaps: true }))
             // The chat follows the account to whichever browser she signs in on.
-            await restoreChat(data.session.access_token).catch(() => {})
+            await restoreChat(session.token).catch(() => {})
+            await api({ action: "signOut" }, session.token).catch(() => {})
             location.reload()
         } catch (e) {
             const message = e instanceof Error ? e.message : "Something went wrong."

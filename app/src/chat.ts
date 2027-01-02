@@ -1,7 +1,6 @@
 // The phone's side of "Us". The chat token is the only thing kept.
-import { createClient } from "@supabase/supabase-js"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { api, ApiError, SUPABASE_KEY, SUPABASE_URL } from "./api"
+import { api, ApiError } from "./api"
 import type { Entry, Journal } from "./journal"
 import { currentProfile, loginEmail, slot } from "./profile"
 
@@ -23,14 +22,15 @@ export const sendToChat = (body: string, letter = false) => {
     return token ? api<{ alerted: boolean }>({ action: "chatSend", token, body, letter }) : Promise.reject(new Error("Not connected"))
 }
 
-const auth = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: "diary-chat" } }).auth
-
 /** Proves this is the signed-in diary's owner. The password is not kept. */
 const ownerToken = async (password: string) => {
     const email = loginEmail(myName())
-    const signIn = email ? await auth.signInWithPassword({ email, password }) : undefined
-    if (!signIn || signIn.error || signIn.data.user.id !== currentProfile()) throw new Error("That username and password do not match this diary.")
-    return signIn.data.session.access_token
+    const wrong = new Error("That username and password do not match this diary.")
+    const signIn = email
+        ? await api<{ token: string; userId: string }>({ action: "signIn", email, password }).catch((e) => { throw e instanceof ApiError && e.status === 400 ? wrong : e })
+        : undefined
+    if (!signIn || signIn.userId !== currentProfile()) throw wrong
+    return signIn.token
 }
 
 /** Brings the account's chat to this browser, or ties this browser's chat to the account. */

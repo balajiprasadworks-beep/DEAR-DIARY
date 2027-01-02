@@ -1,12 +1,11 @@
-import { createClient, type Session } from "@supabase/supabase-js"
 import { useEffect, useState } from "react"
-import { api, SUPABASE_KEY, SUPABASE_URL } from "./api"
+import { api } from "./api"
+import { clearSession, endOnUnauthorized, ownerSession, saveSession } from "./session"
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 type Sent = { id: string; body: string; created_at: string; alerted: boolean; letter: boolean }
 
 export function SendPage() {
-    const [session, setSession] = useState<Session | null>(null)
+    const [session, setSession] = useState(ownerSession)
     const [claimed, setClaimed] = useState<boolean>()
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
@@ -22,27 +21,28 @@ export function SendPage() {
     const run = async (job: () => Promise<void>) => {
         setBusy(true)
         setStatus("")
-        try { await job() } catch (e) { setStatus(e instanceof Error ? e.message : "Something went wrong.") }
+        try { await job() } catch (e) {
+            if (session && endOnUnauthorized(e)) setSession("")
+            setStatus(e instanceof Error ? e.message : "Something went wrong.")
+        }
         setBusy(false)
     }
-    const token = async () => (await supabase.auth.getSession()).data.session?.access_token
-    const load = async () => setSent((await api<{ notes: Sent[] }>({ action: "sent" }, await token())).notes)
+    const load = async () => setSent((await api<{ notes: Sent[] }>({ action: "sent" }, session)).notes)
 
     useEffect(() => {
-        void supabase.auth.getSession().then(({ data }) => setSession(data.session))
-        const { data } = supabase.auth.onAuthStateChange((_, s) => setSession(s))
         void run(async () => setClaimed((await api({ action: "config" })).claimed))
-        return () => data.subscription.unsubscribe()
     }, [])
-    useEffect(() => { if (session) void run(load) }, [session?.user.id])
+    useEffect(() => { if (session) void run(load) }, [session])
 
     const signIn = () => run(async () => {
         if (!claimed) {
             await api({ action: "claim", code: setup.trim(), email, password })
             setClaimed(true)
         }
-        const { error } = await supabase.auth.signInWithPassword({ email, password })
-        if (error) throw error
+        const { token } = await api<{ token: string }>({ action: "signIn", email, password })
+        saveSession(token)
+        setPassword("")
+        setSession(token)
     })
 
     if (!session)
@@ -71,7 +71,7 @@ export function SendPage() {
             <form onSubmit={(e) => {
                 e.preventDefault()
                 void run(async () => {
-                    const { alerted } = await api({ action: "send", body: note, letter }, await token())
+                    const { alerted } = await api({ action: "send", body: note, letter }, session)
                     setNote("")
                     await load()
                     setStatus(letter ? "Saved. She sees it only after lighting the lamp on a tired night." : alerted ? "Sent, with an alert." : "Sent. No alert reached the phone; the note appears when the app is opened.")
@@ -100,25 +100,29 @@ export function SendPage() {
                     ))}
                 </ul>
                 <h2>Alerts on Telegram</h2>
-                {!bot && <button className="chip" disabled={busy} onClick={() => void run(async () => setBot(await api({ action: "telegram" }, await token())))}>Set up alerts</button>}
-                {bot && !bot.ready && <p>Add TELEGRAM_BOT_TOKEN in Supabase first.</p>}
+                {!bot && <button className="chip" disabled={busy} onClick={() => void run(async () => setBot(await api({ action: "telegram" }, session)))}>Set up alerts</button>}
+                {bot && !bot.ready && <p>Add TELEGRAM_BOT_TOKEN in Cloudflare first.</p>}
                 {bot?.ready && (
                     <>
                         {bot.connected && <p>Connected.</p>}
                         <p><a href={bot.url} target="_blank" rel="noreferrer">1. Open your bot and press Start</a></p>
                         <button className="chip" disabled={busy} onClick={() => void run(async () => {
-                            const { connected } = await api({ action: "telegramCheck" }, await token())
+                            const { connected } = await api({ action: "telegramCheck" }, session)
                             setBot({ ...bot, connected })
                             setStatus(connected ? "Alerts connected." : "Not seen yet. Press Start in Telegram, then check again.")
                         })}>2. Check connection</button>
                     </>
                 )}
                 <h2>Create a profile or link a phone</h2>
-                <button className="chip" disabled={busy} onClick={() => void run(async () => setCode((await api({ action: "linkCode" }, await token())).code))}>
+                <button className="chip" disabled={busy} onClick={() => void run(async () => setCode((await api({ action: "linkCode" }, session)).code))}>
                     Make a one-time code
                 </button>
                 {code && <p><strong className="code">{code}</strong><br />Use it in the app within 15 minutes.</p>}
-                <button className="quiet" onClick={() => void supabase.auth.signOut()}>Sign out</button>
+                <button className="quiet" onClick={() => {
+                    void api({ action: "signOut" }, session).catch(() => {})
+                    clearSession()
+                    setSession("")
+                }}>Sign out</button>
             </section>
         </main>
     )
