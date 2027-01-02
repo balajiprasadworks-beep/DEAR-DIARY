@@ -27,6 +27,12 @@ async function loaded() {
 }
 
 describe("import", () => {
+    it("refuses an export with a table missing or misnamed", () => {
+        const { auth_users, ...without } = dump()
+        expect(() => toSql(without)).toThrow("auth_users")
+        expect(() => compare(without, {})).toThrow("auth_users")
+        expect(() => toSql({ ...dump(), notess: [] })).toThrow("notess")
+    })
     it("keeps quotes, emoji and newlines", async () => {
         const { d1 } = await loaded()
         expect((await database(d1).from("notes").select("body").single()).data.body).toBe("it's\na 'test' 😭")

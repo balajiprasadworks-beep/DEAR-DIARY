@@ -78,4 +78,12 @@ describe("api", () => {
         expect(await runReminders(s.db, s.push, at)).toEqual([])
         expect(s.push).toHaveBeenCalledTimes(1)
     })
+    it("sends one reminder when two timer runs overlap", async () => {
+        const s = server()
+        await s.call({ action: "config" })
+        await s.db.from("device").insert({ token_hash: "t", subscription: { endpoint: "https://push.test/a" }, recaps: false })
+        const at = new Date("2027-01-05T15:35:00Z")
+        await Promise.all([runReminders(s.db, s.push, at), runReminders(s.db, s.push, at)])
+        expect(s.push).toHaveBeenCalledTimes(1)
+    })
 })

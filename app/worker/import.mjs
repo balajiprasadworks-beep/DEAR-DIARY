@@ -11,14 +11,18 @@ const JSONS = new Set(["vapid", "subscription", "entry"])
 
 /** The exported rows as D1 should hold them. */
 function expected(dump) {
-    const users = (dump.auth_users ?? []).map((u) => ({ id: u.id, email: u.email.trim().toLowerCase(), password_hash: u.encrypted_password, created_at: u.created_at }))
+    // A missing or misnamed table must stop the import, never pass as empty.
+    const keys = TABLES.map((t) => (t === "users" ? "auth_users" : t))
+    const bad = [...keys.filter((k) => !Array.isArray(dump[k])), ...Object.keys(dump).filter((k) => !keys.includes(k))]
+    if (bad.length) throw new Error(`Export is missing or has unknown tables: ${bad.join(", ")}`)
+    const users = dump.auth_users.map((u) => ({ id: u.id, email: u.email.trim().toLowerCase(), password_hash: u.encrypted_password, created_at: u.created_at }))
     const value = (k, v) =>
         v === null || v === undefined ? null
         : typeof v === "boolean" ? Number(v)
         : TIMES.has(k) ? new Date(v).toISOString()
         : JSONS.has(k) ? JSON.stringify(v)
         : v
-    return Object.fromEntries(TABLES.map((t) => [t, ((t === "users" ? users : dump[t]) ?? []).map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, value(k, v)])))]))
+    return Object.fromEntries(TABLES.map((t) => [t, (t === "users" ? users : dump[t]).map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, value(k, v)])))]))
 }
 
 const literal = (v) => (v === null ? "null" : typeof v === "number" ? String(v) : `'${v.replaceAll("'", "''")}'`)
@@ -47,7 +51,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const dump = JSON.parse(readFileSync(file, "utf8"))
     if (flag === "--check") {
         const out = compare(dump, JSON.parse(readFileSync(rowsFile, "utf8")))
-        console.log(out.length ? out.join("\n") : "Every row matches.")
+        console.log(out.length ? out.join("\n") : `Every row matches. ${Object.entries(expected(dump)).map(([t, r]) => `${t} ${r.length}`).join(", ")}`)
         process.exitCode = out.length ? 1 : 0
     } else process.stdout.write(toSql(dump))
 }

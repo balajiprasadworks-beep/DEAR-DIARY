@@ -1,6 +1,9 @@
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
+import { checkApiUrl } from "./build-check"
+
+checkApiUrl(process.env)
 
 export default defineConfig({
     plugins: [
