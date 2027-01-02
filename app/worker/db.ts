@@ -74,5 +74,9 @@ class Query implements PromiseLike<Result> {
     }
 }
 
-export const database = (d1: D1Database) => ({ from: (table: string) => new Query(d1, table) })
+export const database = (d1: D1Database) => ({
+    from: (table: string) => new Query(d1, table),
+    /** For the one statement the builder cannot say. Bound values only. */
+    raw: async (sql: string, ...binds: unknown[]) => (await d1.prepare(sql).bind(...binds).all<any>()).results,
+})
 export type Database = ReturnType<typeof database>
